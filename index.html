@@ -321,6 +321,55 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .b4f{background:#B5D4F4;color:#0C447C}
 .b4l{background:#E6F1FB;color:#185FA5;border:1px dashed #B5D4F4}
 .b5f{background:#3BA9E6;color:#fff}
+/* Dernières modifs (30/11) : liseré = couleur du domaine ; étiquette d'action neutre */
+.jr{padding:10px 12px 10px 12px;border-bottom:1px solid #efece5;border-left:6px solid #d6d3cc;transition:background .12s}
+.jr:hover{background:#faf9f7}
+.jr-del .jr-nom{text-decoration:line-through;text-decoration-color:#B42318;text-decoration-thickness:1.5px}
+.jb{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0;line-height:1.2;border:1.5px solid transparent}
+.jb i{font-style:normal;font-size:11px;text-transform:none}
+.jb-plein{background:#262626;color:#fff;border-color:#262626}
+.jb-contour{background:#fff;color:#262626;border-color:#262626}
+.jb-plein-rouge{background:#B42318;color:#fff;border-color:#B42318}
+.jb-contour-rouge{background:#fff;color:#B42318;border-color:#B42318}
+.jb-gris{background:#EEEDEA;color:#33302b;border-color:#D9D6CF}
+.jb-texte{background:none;color:#6b665e;border-color:transparent;padding-left:0}
+/* Forfaits de travaux — évolution (30/11) */
+.fx-wrap{background:#fff;border:1px solid #e5e3de;border-left:4px solid #7A5800;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.fx-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fx-top-t{font-weight:800;font-size:13.5px;color:#3f3b35}
+.fx-top-s{font-size:11.5px;color:#7a756c}
+.fx-b{border-top:1px solid #eeebe4;padding:8px 0 6px}
+.fx-h{display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap}
+.fx-tg{color:#9a958c;width:12px}
+.fx-ti{font-weight:700;font-size:13px;color:#2f2c27;flex:1;min-width:120px}
+.fx-solde{font-size:10.5px;font-weight:700;color:#1F7A3D;background:#fff;border:1.5px solid #1F7A3D;border-radius:4px;padding:1px 6px}
+.fx-pc{font-size:12px;font-weight:800;color:#7A5800;min-width:42px;text-align:right}
+.fx-bar{height:7px;background:#efece5;border-radius:4px;overflow:hidden;margin:6px 0 5px 20px}
+.fx-bar i{display:block;height:100%}
+.fx-k{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#7a756c;margin-left:20px}
+.fx-k b{color:#2f2c27}
+.fx-ferme .fx-bar,.fx-ferme .fx-k{opacity:.75}
+.fx-tw{overflow-x:auto;margin:7px 0 0 20px}
+.fx-t{width:100%;border-collapse:collapse;font-size:12px}
+.fx-t th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#9a958c;font-weight:700;text-align:left;padding:4px 6px;border-bottom:1.5px solid #e5e3de;white-space:nowrap}
+.fx-t td{padding:5px 6px;border-bottom:1px solid #f1efea;color:#3f3b35;vertical-align:top}
+.fx-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-t .fx-av{color:#8B5E12;font-weight:700}
+.fx-t .fx-dep td{background:#faf8f3}
+.fx-t .fx-att td{color:#8a857c}
+.fx-t em{font-style:normal;font-size:10.5px;color:#B15E00;font-weight:700}
+.fx-vide{color:#9a958c;font-style:italic}
+.fx-act{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0 20px}
+.fx-note{font-size:10.5px;color:#9a958c;margin-top:6px}
+/* Gardiennage payé sur la ligne (30/11) */
+.gp-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px}
+.gp{font-size:10.5px;font-weight:700;border-radius:4px;padding:2px 7px}
+.gp.on{background:#1F7A3D;color:#fff}
+.gp.off{background:#f3f1ec;color:#8a857c;font-weight:600}
+.gp-l{font-size:10.5px;color:#8a857c;font-weight:600}
+.gp-b{font-size:11px;font-weight:700;background:#fff;color:#2f2c27;border:1.5px solid #cfcbc2;border-radius:6px;padding:3px 9px;cursor:pointer}
+.gp-b:hover{border-color:#1F7A3D;color:#1F7A3D}
+.gp-x{font-size:10.5px;background:none;border:none;color:#9a958c;text-decoration:underline;cursor:pointer;padding:0 2px}
 .b5l{background:#DDF1FC;color:#1C7FB8;border:1px dashed #8FD0F3}
 .leg{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:7px;align-items:center}
 .leg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:#555}
@@ -707,7 +756,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-11-22-b';
+const APP_VERSION='2026-11-30-a';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -1587,6 +1636,9 @@ function runMigrations(){
     (D.reservations||[]).forEach(r=>{if((r.prestataires||[]).includes(p.id))r.prestataires=r.prestataires.filter(x=>x!==p.id);});
     markDeleted('presta',p.id);
   });
+  /* 30/11/2026 : Mathilde a exactement le même suivi financier que Sébastien (gardiennage,
+     compte courant, règlements). Si sa fiche avait perdu le mode « gardiennage », on le remet. */
+  (D.prestataires||[]).filter(p=>p&&p.name==='Mathilde'&&p.inputMode!=='garde').forEach(p=>{p.inputMode='garde';p.updatedAt=Date.now();});
   if(!D.domaines)D.domaines=[];
   if(!D.domaines.some(d=>d.id==='d4')&&!((D.deletedIds&&D.deletedIds.domaine)||[]).includes('d4'))
     D.domaines.push({id:'d4',name:'Loft & Sea',color:5,adminOnly:true,createdAt:Date.now(),updatedAt:Date.now()});
@@ -3212,7 +3264,7 @@ function evenementsCompteMois(p,y,m){
         if(inMonthDate(date))push(date,`Nuit de gardiennage ${v.duree==='courte'?'courte':'longue'}`,[gDom(pg.domaine||r.domaine).name,displayClientName(r)||'',v.payMethod==='facture'?'🧾 sur facture':''].filter(Boolean).join(' · '),gardeRate(v.duree),{k:'garde',rid:r.id,date,valide:v.valide!==false,com:v.comment||''});});
     });
     (D.gardeSchedule||[]).filter(x=>x.pid===p.id&&inMonthDate(x.date))
-      .forEach(x=>push(x.date,`Nuit de gardiennage ${x.duree==='courte'?'courte':'longue'}`,[gDom(x.domaine).name,planModeOf(p,x)==='facture'?'🧾 sur facture':'💶 espèces'].filter(Boolean).join(' · '),gardeRate(x.duree),{k:'gardeS',id:x.id,valide:x.valide!==false,com:x.comment||''}));
+      .forEach(x=>push(x.date,`Nuit de gardiennage ${x.duree==='courte'?'courte':'longue'}`,[gDom(x.domaine).name,planModeOf(p,x)==='facture'?'🧾 sur facture':''].filter(Boolean).join(' · '),gardeRate(x.duree),{k:'gardeS',id:x.id,valide:x.valide!==false,com:x.comment||''}));
   }
   if(p.name==='Dominique'){
     (D.dominiqueSchedule||[]).filter(x=>inMonthDate(x.date))
@@ -3403,6 +3455,42 @@ function cxKind(l){
   if(l.type==='mouvement')return l.sens==='rendu'?'mv-in':l.montant>0?'mv-plus':'mv-out';
   return(l.ref&&l.ref.k)||l.type||'x';
 }
+/* 30/11/2026 — David : pour Sébastien et Mathilde, marquer sur la ligne même de la nuit de
+   gardiennage qu'on les a payés, en espèces ou par virement — plus simple qu'un « Réglé à ».
+   Techniquement, c'est le même lien que la fenêtre « Nuits du mois » : un règlement rattaché
+   à CETTE nuit (lignes:[clé]), daté du jour de la nuit. Le solde du compte reste donc juste.
+   À l'affichage, ce règlement n'a plus sa propre ligne : il est fondu dans la nuit
+   (« ✓ Payé · Espèces »). Annuler supprime le règlement et la nuit repasse « à payer ». */
+function cleGardeLigne(l){
+  const r=l&&l.ref;if(!r||l.type!=='activite')return null;
+  if(r.k==='garde')return'gn:'+r.rid+':'+r.date;
+  if(r.k==='gardeS')return'gs:'+r.id;
+  return null;
+}
+function payerLigneGarde(pid,key,mode){
+  const p=gPre(pid);const o=planLigneObj(pid,key);if(!o||!p.id)return;
+  if(planRegDeLigne(pid,key))return;
+  const montant=Math.round(planMontantObj(pid,key,o)*100)/100;if(!montant)return;
+  const date=key.startsWith('gn:')?key.slice(key.lastIndexOf(':')+1):(o.date||dstr(new Date()));
+  const pour=`Gardiennage du ${ds(date)}`;
+  o.paid=true;planTouch(o);
+  if(!D.comptesMouvements)D.comptesMouvements=[];
+  D.comptesMouvements.push({id:gid(),pid,date,montant,mode,sens:'verse',note:pour,pour,factureKey:'',lignes:[key],createdAt:Date.now(),updatedAt:Date.now()});
+  logActivity('remboursement',(o.domaine)||(p.domaines||[])[0]||null,`Réglé à ${p.name} : ${money(montant)} — ${compteModeLabel(mode)} · ${pour}`,[pid],true);
+  saveD();render();
+}
+function gardePayeHtml(l,p,isAdmin,futur){
+  const key=cleGardeLigne(l);if(!key)return'';
+  const o=planLigneObj(p.id,key);if(!o)return'';
+  if(planModeOf(p,o)==='facture')return'';
+  const reg=planRegDeLigne(p.id,key);
+  const annuler=isAdmin?`<button class="gp-x" title="Annuler ce paiement" onclick="event.stopPropagation();if(confirm('Annuler le paiement de cette nuit ?'))planAnnulerPaiement('${p.id}','${key}')">annuler</button>`:'';
+  if(reg)return`<span class="gp-row"><span class="gp on">✓ Payé · ${compteModeLabel(reg.mode)}${reg.date!==l.date?` · ${ds(reg.date)}`:''}</span>${annuler}</span>`;
+  if(o.paid)return`<span class="gp-row"><span class="gp on">✓ Payé</span>${annuler}</span>`;
+  if(futur)return'';
+  if(!isAdmin)return`<span class="gp-row"><span class="gp off">pas encore payé</span></span>`;
+  return`<span class="gp-row"><span class="gp-l">Payé ?</span><button class="gp-b" onclick="event.stopPropagation();payerLigneGarde('${p.id}','${key}','especes')">💶 Espèces</button><button class="gp-b" onclick="event.stopPropagation();payerLigneGarde('${p.id}','${key}','virement')">🏦 Virement</button></span>`;
+}
 function ccLigneHtml(l,p,isAdmin,auj){
   const r=l.ref||{};
   const futur=l.date&&l.date>auj;
@@ -3421,12 +3509,12 @@ function ccLigneHtml(l,p,isAdmin,auj){
       <small>${ed.lbl}</small></span>`;
   }else{
     const clic=ed?` cx-m-clk" title="Toucher pour modifier le montant" onclick="event.stopPropagation();cxEditOuvrir('${ed.key.replace(/'/g,"\\'")}')`:'';
-    montantHtml=`<span class="cx-m ${cls}${clic}"><span class="cx-mv">${v>=0?'+':'−'} ${money(Math.abs(v))}${ed?'<i class="cx-pen">✎</i>':''}</span><small>= ${money(l.soldeM)}</small></span>`;
+    montantHtml=`<span class="cx-m ${cls}${clic}"><span class="cx-mv">${v>=0?'+':'−'} ${money(Math.abs(v))}${ed?'<i class="cx-pen">✎</i>':''}</span><small>= ${money(l._payeSolde!==undefined?l._payeSolde:l.soldeM)}</small></span>`;
   }
   return`<div class="cx-l cx-k-${cxKind(l)}${futur?' fut':''}">
     <span class="cx-d">${ds(l.date)}</span>
     <span class="cx-ic">${ccIcone(l)}</span>
-    <span class="cx-t${lien?' lk':''}"${lien?` onclick="${lien}"`:''}><b>${esc(l.label)}</b>${futur?'<em>prévu</em>':''}${l.detail?`<small>${esc(l.detail)}</small>`:''}${isAdmin?cxDureeSel(l,p):''}</span>
+    <span class="cx-t${lien?' lk':''}"${lien?` onclick="${lien}"`:''}><b>${esc(l.label)}</b>${futur?'<em>prévu</em>':''}${l.detail?`<small>${esc(l.detail)}</small>`:''}${isAdmin?cxDureeSel(l,p):''}${gardePayeHtml(l,p,isAdmin,futur)}</span>
     ${l.com?`<span class="cx-c">${esc(l.com)}</span>`:''}
     ${montantHtml}
     <span class="cx-a">${isAdmin?cxComBtn(l,p):''}${ccActions(l,p,isAdmin)}</span>
@@ -3638,6 +3726,9 @@ function cxActionsMois(p,y,m,key,isAdmin){
      David (22/11/2026) : « ajouter pour Sébastien la possibilité d'ajouter un forfait travaux ».
      David/Svitlana créent le forfait ; le prestataire (ou David) déclare ensuite les avancées. */
   const fOuverts=forfaitsDe(p.id).some(f=>!f.clos);
+  /* Mathilde ne fait pas de travaux (David, 30/11) : pas de bouton forfait pour elle, sauf si
+     un forfait existait déjà. */
+  const forfaitPossible=p.name!=='Mathilde'||forfaitsDe(p.id).length>0;
   const nm=p.name;
   const A=[];
   if(isAdmin){
@@ -3646,7 +3737,7 @@ function cxActionsMois(p,y,m,key,isAdmin){
     if(autonome)A.push(['trav','🔧','Travaux / activité','']);
     if(p.inputMode==='notes')A.push(['presta','🧾','Prestation client','']);
     if(fOuverts)A.push(['avf','📐','Avancée forfait','']);
-    A.push(['forfait','📐','Nouveau forfait','']);
+    if(forfaitPossible)A.push(['forfait','📐','Nouveau forfait','']);
     if(autonome)A.push(['remb','💳',nm+' a payé pour nous','in']);
     if(autonome)A.push(['enc','💰',nm+' a reçu pour nous','out']);
     A.push(['plus','➕','Prime / correction','in']);
@@ -3673,7 +3764,19 @@ function cxMoisDetail(p,y,m,L,isAdmin,V,phrase,teinte){
   if(S.saisie&&S.saisie!=='depart'&&S.saisieKey===key)html+=`<div class="cx-saisie-wrap">${renderSaisieCompte(p,y,m,S.saisie)}</div>`;
   if(L.actif)html+=`<div class="cx-l rep"><span class="cx-d">report</span><span class="cx-ic">↪</span><span class="cx-t">Solde reporté<small>${phrase(L.report)}</small></span><span class="cx-m ${L.report>0.005?'p':L.report<-0.005?'n':'z'}">${money(L.report)}</span><span class="cx-a"></span></div>`;
   let elecFait=false;
+  /* Règlement d'une seule nuit, le jour même, du montant exact : fondu dans la ligne de la nuit. */
+  const nuits={},fondus=new Set();
+  L.lignes.forEach(l=>{const k=cleGardeLigne(l);if(k){nuits[k]=l;delete l._payeSolde;}});
   L.lignes.forEach(l=>{
+    if(l.type!=='mouvement')return;
+    const mv=(D.comptesMouvements||[]).find(x=>x.id===l.id);
+    if(!mv||!Array.isArray(mv.lignes)||mv.lignes.length!==1)return;
+    const n=nuits[mv.lignes[0]];
+    if(!n||mv.date!==n.date||Math.abs((+mv.montant||0)-n.montant)>0.005)return;
+    fondus.add(l);n._payeSolde=l.soldeM;
+  });
+  L.lignes.forEach(l=>{
+    if(fondus.has(l))return;
     if(l.type==='activite'&&l.ref&&l.ref.k==='elec'&&p.electricite){html+=cxElecLigne(p,y,m,l,isAdmin);elecFait=true;}
     else html+=ccLigneHtml(l,p,isAdmin,L.auj);
   });
@@ -3698,6 +3801,72 @@ function cxMoisDetail(p,y,m,L,isAdmin,V,phrase,teinte){
     }finally{_bilanClair=false;}
   }
   return html;
+}
+/* 30/11/2026 — David : « voir les forfaits, l'évolution des forfaits de manière un peu plus
+   brute chez Sacha, Misha et Sébastien : chaque forfait, on voit son évolution ».
+   Un tableau par forfait, en tête du compte courant : la ligne de départ (montant convenu),
+   puis chaque avancée datée avec le cumul réalisé et ce qu'il reste après elle. Les forfaits
+   soldés sont repliés sur une ligne (on les rouvre d'un clic). Rien ne change dans les calculs :
+   ce sont les mêmes avancées que celles qui comptent dans les mois. */
+function fxToggle(fid){if(!S.fxOuverts)S.fxOuverts={};S.fxOuverts[fid]=!fxEstOuvert(fid);render();}
+function fxEstOuvert(fid){
+  const v=S.fxOuverts&&S.fxOuverts[fid];
+  if(v!==undefined)return v;
+  const f=(D.forfaits||[]).find(x=>x.id===fid);
+  return !(f&&computeForfait(f).solde);
+}
+function fxNouvelleAvancee(pid){
+  const n=new Date(),key=monthKeyOf(n.getFullYear(),n.getMonth());
+  if(!S.cxOuverts)S.cxOuverts={};S.cxOuverts[key]=true;
+  S.saisie=null;setSaisie('avf',key);
+}
+function renderForfaitsCompte(p,isAdmin){
+  const liste=forfaitsDe(p.id).map(computeForfait);
+  if(!liste.length)return'';
+  liste.sort((a,b)=>(a.solde-b.solde)||String(b.f.date||'').localeCompare(String(a.f.date||'')));
+  const T='#7A5800';
+  const esc=t=>String(t||'').replace(/</g,'&lt;');
+  const ouverts=liste.filter(c=>!c.solde);
+  const tot=k=>Math.round(ouverts.reduce((a,c)=>a+Math.max(0,c[k]),0)*100)/100;
+  const blocs=liste.map(c=>{
+    const f=c.f,dom=gDom(f.domaine),ouvert=fxEstOuvert(f.id);
+    const tete=`<div class="fx-h" onclick="fxToggle('${f.id}')">
+      <span class="fx-tg">${ouvert?'▾':'▸'}</span>
+      <span class="fx-ti">${esc(f.titre)}</span>
+      <span class="pill ${PILL[dom.color||0]}" style="font-size:10px">${dom.name}</span>
+      ${c.solde?'<span class="fx-solde">✓ Soldé</span>':''}
+      <span class="fx-pc">${c.pct} %</span>
+    </div>
+    <div class="fx-bar"><i style="width:${c.pct}%;background:${c.solde?'#1F7A3D':'#B58A2B'}"></i></div>
+    <div class="fx-k"><span>Convenu <b>${money(c.enveloppe)}</b></span><span>Réalisé <b style="color:#1F7A3D">${money(c.realise)}</b></span><span>Reste <b style="color:${c.reste>0.005?'#B15E00':'#8a857c'}">${money(Math.max(0,c.reste))}</b></span><span>${c.avancees.length} avancée${c.avancees.length>1?'s':''}</span></div>`;
+    if(!ouvert)return`<div class="fx-b fx-ferme">${tete}</div>`;
+    let cumul=0;
+    const lignes=c.avancees.map(x=>{
+      cumul=Math.round((cumul+(+x.montant||0))*100)/100;
+      const reste=Math.round((c.enveloppe-cumul)*100)/100;
+      const ok=x.status==='validé';
+      return`<tr${ok?'':' class="fx-att"'}><td>${ds(x.date)}</td><td>${esc(x.note||'Avancée')}${ok?'':' <em>⏳ à valider</em>'}</td>
+        <td class="n fx-av">+ ${money(x.montant||0)}</td><td class="n">${money(cumul)}</td><td class="n" style="color:${reste>0.005?'#B15E00':'#1F7A3D'}">${money(Math.max(0,reste))}</td></tr>`;
+    }).join('');
+    return`<div class="fx-b">${tete}
+      <div class="fx-tw"><table class="fx-t">
+        <thead><tr><th>Date</th><th>Ce qui a été fait</th><th class="n">Avancée</th><th class="n">Cumul réalisé</th><th class="n">Reste</th></tr></thead>
+        <tbody><tr class="fx-dep"><td>${f.date?ds(f.date):'—'}</td><td><b>Forfait convenu</b></td><td class="n">—</td><td class="n">${money(0)}</td><td class="n"><b>${money(c.enveloppe)}</b></td></tr>
+        ${lignes||`<tr><td colspan="5" class="fx-vide">Aucune avancée déclarée pour l'instant.</td></tr>`}</tbody>
+      </table></div>
+      <div class="fx-act">
+        ${!c.solde?`<button class="btn btn-xs" onclick="event.stopPropagation();fxNouvelleAvancee('${p.id}')">+ Déclarer une avancée</button>`:''}
+        ${isAdmin?`<button class="btn btn-xs" onclick="event.stopPropagation();toggleForfaitClos('${f.id}')">${f.clos?'Rouvrir':'Marquer soldé'}</button>
+        <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();delForfait('${f.id}')">Supprimer</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  return`<div class="fx-wrap" id="bloc-fx">
+    <div class="fx-top"><span class="fx-top-t">📐 Forfaits de travaux</span>
+      ${ouverts.length?`<span class="fx-top-s">en cours : convenu <b>${money(tot('enveloppe'))}</b> · réalisé <b style="color:#1F7A3D">${money(tot('realise'))}</b> · reste <b style="color:#B15E00">${money(tot('reste'))}</b></span>`:'<span class="fx-top-s">tous soldés</span>'}</div>
+    ${blocs}
+    <div class="fx-note">Le reste n'est pas encore dû : seules les avancées comptent dans le compte, à leur date.</div>
+  </div>`;
 }
 function renderBilanCompte(p,y0,m0,nav){
   const isAdmin=S.view==='admin';
@@ -3770,7 +3939,7 @@ function renderBilanCompte(p,y0,m0,nav){
   const leg=`<div class="cx-leg"><span><b style="color:#A32D2D">+</b> augmente ce qu'on ${V.self?'vous':'lui'} doit</span><span><b style="color:#1F7A3D">−</b> le diminue</span><span>✓ validé · ⏳ à valider${isAdmin?' (toucher pour valider)':''}</span>${isAdmin?'<span>💬 ajouter un petit commentaire</span>':''}</div>`;
   const discussion=renderBilanComments(p,cy,cm);
   const bascule=isAdmin?`<div class="bc-bascule">Présentation des bilans : <strong>compte courant</strong> · <a href="#" onclick="event.preventDefault();if(confirm('Revenir à l\\'ancienne présentation des bilans, pour tout le monde ?'))setBilanPresentation('v1')">revenir à l'ancienne</a></div>`:'';
-  return`<div class="bc">${tete}${chipsHtml}${saisie}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${leg}${discussion}${bascule}</div>`;
+  return`<div class="bc">${tete}${chipsHtml}${saisie}${renderForfaitsCompte(p,isAdmin)}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${leg}${discussion}${bascule}</div>`;
 }
 
 /* Libellé d'un mouvement d'argent, lisible des deux côtés. */
@@ -7033,6 +7202,34 @@ function renderListeMerged(){
   </div>`;
 }
 
+/* 30/11/2026 — David : « il faut pas qu'il y ait de vert sur vert, de rose sur vert ou de jaune
+   sur jaune » — les étiquettes d'action reprenaient les couleurs des domaines (Créée = vert des
+   Lions, Modifiée = rose de la Désirée, Prestation = jaune des Déesses…). Désormais :
+   - la COULEUR ne dit plus que le DOMAINE : pastille du domaine + liseré gauche de sa couleur ;
+   - l'ACTION a sa propre forme, sans aucune couleur de domaine : noir plein (créée), contour
+     noir (modifiée / validée), rouge (supprimée / annulée), gris (prestation, paiement,
+     gardiennage…), avec une icône et un mot en capitales. */
+const JOURNAL_ACTIONS={
+  'créée':['✚','Créée','plein'],
+  'modifiée':['✎','Modifiée','contour'],
+  'validée':['✓','Validée','contour'],
+  'annulée':['✕','Annulée','contour-rouge'],
+  'supprimée':['🗑','Supprimée','plein-rouge'],
+  'paiement':['💶','Paiement reçu','gris'],
+  'remboursement':['💳','Paiement fait','gris'],
+  'prestation':['🧾','Prestation','gris'],
+  'garde':['🛡','Gardiennage','gris'],
+  'dominique':['🌱','Jardinage','gris'],
+  'commentaire':['💬','Commentaire','texte']
+};
+function journalBadge(action){
+  const a=JOURNAL_ACTIONS[action]||['•',action||'—','gris'];
+  return`<span class="jb jb-${a[2]}"><i>${a[0]}</i>${a[1]}</span>`;
+}
+function journalLiseret(dom){
+  const C=['#FF5CA6','#FFB300','#43CB60','#6B64C8','#3A7AB8','#3BA9E6']; // couleurs vives des domaines (bandes du calendrier)
+  return(dom&&dom.name&&dom.name!=='—')?(C[dom.color||0]||'#d6d3cc'):'#d6d3cc';
+}
 function renderDernieres(){
   /* Historique complet des 50 dernières modifications, quel que soit leur type : création/
      modification/suppression de réservation ou de visite, prestations Misha/Sasha (ajout,
@@ -7084,15 +7281,15 @@ function renderDernieres(){
       const author=it.authorName||'Système';
       const clickAttr=r?`onclick="openM('editResa','${r.id}')"`:'';
       const cursorCss=r?'cursor:pointer;':'';
-      return`<div ${clickAttr} style="${cursorCss}padding:9px 12px 9px 13px;border-bottom:1px solid #efece5;border-left:4px solid ${meta.color};transition:background .12s" onmouseover="this.style.background='#faf9f7'" onmouseout="this.style.background=''">
+      return`<div ${clickAttr} class="jr${it.action==='supprimée'||it.action==='annulée'?' jr-del':''}" style="${cursorCss}border-left-color:${journalLiseret(hasDom?dom:null)}">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="background:${meta.bg};color:${meta.color};font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0">${meta.label}</span>
-          ${name?`<span style="font-weight:700;font-size:13px;white-space:nowrap">${name}</span>`:''}
+          ${journalBadge(it.action)}
+          ${name?`<span class="jr-nom" style="font-weight:700;font-size:13px;white-space:nowrap">${name}</span>`:''}
           ${hasDom?`<span class="pill ${PILL[dom.color||0]}" style="font-size:10px;flex-shrink:0">${dom.name}</span>`:''}
           <span style="font-size:11px;color:#aaa;white-space:nowrap;margin-left:auto;flex-shrink:0">${when} · ${author}</span>
           ${r?'<span style="font-size:11px;color:#ccc;flex-shrink:0">→ ouvrir</span>':''}
         </div>
-        ${renderChangeDetail(it.label,meta.color)}
+        ${renderChangeDetail(it.label,'#3f3b35')}
       </div>`;
     }).join('');
     return`<div style="padding:7px 13px 5px;background:#f7f6f2;border-bottom:1px solid #e9e6df;font-size:10.5px;font-weight:700;color:#8a8678;text-transform:uppercase;letter-spacing:.05em">${dayTitle(g.day)}</div>${rows}`;
@@ -7256,15 +7453,15 @@ function renderDernieresPresta(p){
     const name=r?(displayClientName(r)||'—'):null;
     const clickAttr=(canNav&&r)?`onclick="selectAndGoPrestaCal('${r.id}')"`:'';
     const cursorCss=(canNav&&r)?'cursor:pointer;':'';
-    return`<div ${clickAttr} style="${cursorCss}padding:10px 12px 10px 13px;border-bottom:2px solid #efece5;border-left:4px solid ${meta.color};transition:background .12s" onmouseover="this.style.background='#faf9f7'" onmouseout="this.style.background=''">
+    return`<div ${clickAttr} class="jr${it.action==='supprimée'||it.action==='annulée'?' jr-del':''}" style="${cursorCss}border-left-color:${journalLiseret(hasDom?dom:null)}">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="background:${meta.bg};color:${meta.color};font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0">${meta.label}</span>
-        ${name?`<span style="font-weight:700;font-size:13px;white-space:nowrap">${name}</span>`:''}
+        ${journalBadge(it.action)}
+        ${name?`<span class="jr-nom" style="font-weight:700;font-size:13px;white-space:nowrap">${name}</span>`:''}
         ${hasDom?`<span class="pill ${PILL[dom.color||0]}" style="font-size:10px;flex-shrink:0">${dom.name}</span>`:''}
         <span style="font-size:11px;color:#aaa;white-space:nowrap;margin-left:auto;flex-shrink:0">${when}</span>
         ${(canNav&&r)?'<span style="font-size:11px;color:#ccc;flex-shrink:0">→ ouvrir</span>':''}
       </div>
-      ${renderChangeDetail(it.label,meta.color)}
+      ${renderChangeDetail(it.label,'#3f3b35')}
     </div>`;
   }).join('');
   return`<div style="margin-bottom:12px;font-size:12px;color:#aaa">Les 50 dernières modifications qui vous concernent.</div>
