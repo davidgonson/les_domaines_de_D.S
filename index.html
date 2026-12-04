@@ -756,7 +756,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-11-30-a';
+const APP_VERSION='2026-12-04-a';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -1322,69 +1322,74 @@ const CONTRACT_DATA={
     ],
     fetesAutorisees:false,
     equipements:'la piscine, le court de tennis, les équipements sportifs, les jeux pour enfants ainsi que les installations intérieures et extérieures du Domaine',
-    animauxForfait:0,
+    animauxForfait:50, // 04/12/2026 : forfait animaux de 50 €, comme dans le nouveau règlement intérieur
     gardien:{nom:'le voisin Jacques',tel:'02 31 64 63 05'},
     seuilPenalite:2,
     parkingMax:7,
-    piscinePeriode:'d\u2019avril à octobre',
-    entete:{texte:'<span style="letter-spacing:1.5px">ADRESSE</span><br>1 chemin de la Boullaye<br>14100 Fauguernon',align:'right'},
+    piscinePeriode:'toute l\u2019année',
+    entete:{texte:'<span style="letter-spacing:1.5px">ADRESSE</span><br><strong>1 chemin de la Boullaye<br>14100 Fauguernon</strong>',align:'right'},
     reglementPages:[[[0],[1],[2]],[[3,4,5],[6,7,8],[9,10,11,12]]],
+    /* Règlement intérieur des Lions — nouvelle version fournie par David le 04/12/2026 (PDF
+       « 2 - Règlement intérieur Lions FR »), recopiée À L'IDENTIQUE : mêmes mots, mêmes gras,
+       aucun rouge (il n'y en a pas dans l'original), même découpage 2 pages × 3 colonnes.
+       reglementFidele : aucune mise en valeur automatique, seules les ** ** du texte comptent. */
+    reglementFidele:true,
     reglement:[
       {h:"1. USAGE GÉNÉRAL",p:[
         "§ 1.1 Destination des lieux et comportement",
-        "Le Locataire s’engage à jouir de la location de manière paisible, conformément à sa destination : une location de vacances. **Le Domaine aux Lions n’est pas un lieu de fête.** La capacité maximale de **15 personnes**, conforme à celle prévue au contrat, ne pourra en aucun cas être dépassée, tant pour les hébergements que pour les espaces communs.",
+        "Le Locataire s'engage à jouir de la location de manière paisible, conformément à sa destination : une location de vacances. **Le Domaine aux Lions n'est pas un lieu de fête.** La capacité maximale de **15 personnes**, conforme à celle prévue au contrat, ne pourra en aucun cas être dépassée, tant pour les hébergements que pour les espaces communs.",
         "§ 1.2 Départ et restitution des lieux",
-        "Le jour du départ, l’ensemble des lieux devra être rangé, les cuisines entièrement nettoyées, la vaisselle lavée et rangée, et les sacs poubelles fermés puis déposés dans les bacs prévus à cet effet. La libération complète des lieux devra intervenir au plus tard à l’heure indiquée au contrat, sauf accord contraire expressément convenu.",
+        "Le jour du départ, l'ensemble des lieux devra être rangé, les cuisines entièrement nettoyées, la vaisselle lavée et rangée, et les sacs poubelles fermés puis déposés dans les bacs prévus à cet effet. La libération complète des lieux devra intervenir au plus tard à l'heure indiquée au contrat, sauf accord contraire expressément convenu.",
         "§ 1.3 Tabac",
-        "Il est strictement interdit de fumer à l’intérieur de l’ensemble des bâtiments. Les mégots ne devront en aucun cas être jetés au sol ou dans les espaces extérieurs de la propriété.",
+        "Il est strictement interdit de fumer à l'intérieur de l'ensemble des bâtiments. Les mégots ne devront en aucun cas être jetés au sol ou dans les espaces extérieurs de la propriété.",
         "§ 1.4 Fermeture et sécurité des bâtiments",
-        "Lors de toute sortie, même temporaire, le Locataire est tenu de fermer systématiquement les lieux à clé à l’aide des clés fournies. En cas de non-respect de cette obligation, le Locataire assumera l’entière responsabilité de tout vol, dégradation ou dommage survenu.",
+        "Lors de toute sortie, même temporaire, le Locataire est tenu de fermer systématiquement les lieux à clé à l'aide des clés fournies. En cas de non-respect de cette obligation, le Locataire assumera l'entière responsabilité de tout vol, dégradation ou dommage survenu.",
         "La maison étant louée en exclusivité à un seul groupe pour la durée du séjour, la sécurité des biens et affaires personnelles relève de la responsabilité du Locataire et de ses invités.",
         "§ 1.5 Sécurité incendie et premiers secours",
-        "Des extincteurs sont mis à disposition dans les bâtiments, ainsi qu’une **trousse de premiers secours située dans les cuisines**. L’utilisation de bougies, chandelles, lanternes à flamme, torches, braseros mobiles, fumigènes ou de toute source de flamme nue est strictement interdite à l’intérieur des bâtiments ainsi qu’à proximité immédiate des constructions, végétaux et espaces extérieurs, sauf autorisation écrite préalable du Propriétaire."
+        "Des extincteurs sont mis à disposition dans les bâtiments, ainsi qu'une **trousse de premiers secours située dans les cuisines**. L'utilisation de bougies, chandelles, lanternes à flamme, torches, braseros mobiles, fumigènes ou de toute source de flamme nue est strictement interdite à l'intérieur des bâtiments ainsi qu'à proximité immédiate des constructions, végétaux et espaces extérieurs, sauf autorisation écrite préalable du Propriétaire."
       ]},
       {h:"2. BRUIT ET TRANQUILLITÉ DU VOISINAGE",p:[
         "§ 2.1 Respect du voisinage",
-        "Le respect du repos et de la tranquillité du voisinage constitue une obligation essentielle du présent règlement. Aucune fête, musique, animation, cri ou nuisance sonore n’est autorisé à l’extérieur des bâtiments ni dans les hébergements.",
-        "**À partir de 22h, le bruit à l’extérieur doit être réduit. Après 23h, plus aucune activité à l’extérieur : la soirée se poursuit exclusivement à l’intérieur du gîte, portes et fenêtres fermées.**",
-        "§ 2.2 Feux d’artifice et dispositifs interdits",
-        "L’utilisation de feux d’artifice, pétards, lanternes volantes, fumigènes ou de tout dispositif pyrotechnique est strictement interdite sur l’ensemble de la propriété, y compris lorsqu’ils sont apportés par des invités ou prestataires.",
-        "§ 2.3 Pouvoir d’intervention",
-        "En cas de nuisance sonore, de plainte du voisinage ou de non-respect des présentes règles, tout agent mandaté ou les Propriétaires pourront intervenir à tout moment afin de faire cesser les troubles constatés. Le Locataire s’engage à se conformer immédiatement aux demandes formulées.",
+        "Le respect du repos et de la tranquillité du voisinage constitue une obligation essentielle du présent règlement. Aucune fête, musique, animation, cri ou nuisance sonore n'est autorisé à l'extérieur des bâtiments ni dans les hébergements.",
+        "**À partir de 22h, le bruit à l'extérieur doit être réduit. Après 23h, plus aucune activité à l'extérieur : la soirée se poursuit exclusivement à l'intérieur du gîte, portes et fenêtres fermées.**",
+        "§ 2.2 Feux d'artifice et dispositifs interdits",
+        "L'utilisation de feux d'artifice, pétards, lanternes volantes, fumigènes ou de tout dispositif pyrotechnique est strictement interdite sur l'ensemble de la propriété, y compris lorsqu'ils sont apportés par des invités ou prestataires.",
+        "§ 2.3 Pouvoir d'intervention",
+        "En cas de nuisance sonore, de plainte du voisinage ou de non-respect des présentes règles, tout agent mandaté ou les Propriétaires pourront intervenir à tout moment afin de faire cesser les troubles constatés. Le Locataire s'engage à se conformer immédiatement aux demandes formulées.",
         "§ 2.4 Pénalités et interruption de la location",
         "En cas de non-respect des présentes règles, et notamment si les consignes relatives au bruit et à la quiétude du voisinage ne sont pas respectées, tout agent de surveillance mandaté par les propriétaires est expressément autorisé à intervenir.",
-        "À compter de la 2ᵉ intervention d’un agent mandaté ou des Propriétaires, une **pénalité forfaitaire de 300 € par intervention supplémentaire** pourra être appliquée et retenue sur le dépôt de garantie, ainsi que tout frais exceptionnel ou conséquence financière directement liée aux nuisances causées.",
-        "!!En cas de manquement répété, les Propriétaires pourront faire interrompre immédiatement le séjour, sans remboursement, conformément au contrat et à la réglementation applicable.!!"
+        "À compter de la 2ᵉ intervention d'un agent mandaté ou des Propriétaires, une pénalité forfaitaire de 300 € par intervention supplémentaire pourra être appliquée et retenue sur le dépôt de garantie, ainsi que tout frais exceptionnel ou conséquence financière directement liée aux nuisances causées.",
+        "**En cas de manquement répété, les Propriétaires pourront faire interrompre immédiatement le séjour, sans remboursement, conformément au contrat et à la réglementation applicable.**"
       ]},
       {h:"3. CAUTION ET RESPONSABILITÉ",p:[
-        "**Le règlement intégral du séjour doit être effectif — réception du virement sur notre compte — avant l’arrivée du Locataire sur le Domaine.**",
+        "**Le règlement intégral du séjour doit être effectif — réception du virement sur notre compte — avant l'arrivée du Locataire sur le Domaine.**",
         "§ 3.1 Dépôt de garantie",
-        "Une caution d’un montant de **1 500 €** est demandée **par virement, avant l’arrivée**. La communication du code de la boîte à clés est conditionnée à sa réception effective.",
+        "Une caution d'un montant de **1 500 €** est demandée **par virement, avant l'arrivée**. La communication du code de la boîte à clés est conditionnée à sa réception effective.",
         "§ 3.2 État des lieux et signalement des dommages",
-        "**Le Locataire dispose d’une heure après son arrivée pour signaler tout élément cassé, manquant ou ne fonctionnant pas.** Passé ce délai, les lieux sont réputés en bon état et toute dégradation constatée ensuite relève de sa responsabilité.",
+        "**Le Locataire dispose d'une heure après son arrivée pour signaler tout élément cassé, manquant ou ne fonctionnant pas.** Passé ce délai, les lieux sont réputés en bon état et toute dégradation constatée ensuite relève de sa responsabilité.",
         "Pendant le séjour, tout sinistre, dommage, panne ou dégradation est signalé immédiatement au Propriétaire.",
         "§ 3.3 Restitution de la caution",
         "Au départ, le Locataire signale tout élément cassé ou inhabituel. Après vérification du bon état intérieur et extérieur de la propriété, **la caution sera libérée sous 48 à 72 heures**, déduction faite des éventuels frais de remise en état.",
         "§ 3.4 Retenues possibles",
-        "Les retenues sur caution pourront notamment concerner : mobilier et décoration, équipements électroménagers et audiovisuels, équipements sportifs, installations sanitaires, espaces verts et équipements extérieurs, piscine et équipements associés, frais de nettoyage ou d’intervention, pénalités liées au bruit.",
+        "Les retenues sur caution pourront notamment concerner : mobilier et décoration, équipements électroménagers et audiovisuels, équipements sportifs, installations sanitaires, espaces verts et équipements extérieurs, piscine et équipements associés, frais de nettoyage ou d'intervention, pénalités liées au bruit.",
         "§ 3.5 Responsabilité financière",
         "Le Locataire demeure financièrement responsable des dégradations, incidents ou nuisances causés par lui-même, ses invités ou prestataires, y compris au-delà du montant du dépôt de garantie."
       ]},
       {h:"4. TERRASSES, JARDINS ET ESPACES EXTÉRIEURS",p:[
         "§ 4.1 Horaires et rangement",
-        "Les équipements sportifs peuvent être utilisés de 9h à 22h. Les terrasses, salons de jardin et espaces de réception extérieurs sont accessibles de 9h à **23h**.",
+        "Les équipements sportifs peuvent être utilisés de 9h à 22h. Les terrasses, salons de jardin et espaces extérieurs sont accessibles de 9h à **23h**.",
         "Les espaces extérieurs devront être laissés propres après utilisation. Le mobilier, les jeux et équipements devront être rangés.",
         "§ 4.2 Espaces extérieurs sensibles",
-        "La terrasse située entre le bâtiment et la piscine n’est pas autorisée pour les animations ou la diffusion musicale. Cet espace doit rester calme et silencieux, particulièrement après **23h**.",
+        "La terrasse située entre le bâtiment et la piscine n'est pas autorisée pour les animations ou la diffusion musicale. Cet espace doit rester calme et silencieux, particulièrement après **23h**.",
         "§ 4.3 Enfants et équipements",
-        "Les attractions pour enfants sont à utiliser uniquement pour les enfants de 7 à 13 ans sous l’entière responsabilité des parents."
+        "Les attractions pour enfants sont à utiliser uniquement pour les enfants de 7 à 13 ans sous l'entière responsabilité des parents."
       ]},
       {h:"5. LA PISCINE",p:[
-        "§ 5.1 Période, horaires et règle d’utilisation",
-        "La piscine est chauffée **d’avril à octobre** (24/28°). Les horaires d’accès (9h/22h) sont donnés à titre indicatif et peuvent être modifiés ou suspendus à la discrétion du Propriétaire pour des raisons de sécurité, de maintenance ou de comportement inapproprié.",
-        "Il est interdit de courir, sauter, crier, manger, fumer ou consommer des boissons dans l’espace piscine.",
+        "§ 5.1 Chauffage, horaires et règle d'utilisation",
+        "La piscine est chauffée **toute l'année** (24/28°). Les horaires d'accès (9h/22h) sont donnés à titre indicatif et peuvent être modifiés ou suspendus à la discrétion du Propriétaire pour des raisons de sécurité, de maintenance ou de comportement inapproprié.",
+        "Il est interdit de courir, sauter, crier, manger, fumer ou consommer des boissons dans l'espace piscine.",
         "§ 5.2 Enfants et surveillance",
-        "**Les enfants doivent être accompagnés en permanence par un adulte responsable.** Les brassards sont obligatoires pour les enfants de moins de 7 ans. **La porte et le portillon de sécurité de la piscine doivent rester fermés à tout moment, et les protections de l’abri de piscine doivent être laissées en position en permanence, afin de protéger les plus jeunes.** Le dispositif de sécurité en place ne remplace en aucun cas la vigilance constante des adultes."
+        "Les enfants doivent être accompagnés en permanence par un adulte responsable. Les brassards sont obligatoires pour les enfants de moins de 7 ans. **La porte et le portillon de sécurité de la piscine doivent rester fermés à tout moment, et les protections de l'abri de piscine doivent être laissées en position en permanence, afin de protéger les plus jeunes.** Le dispositif de sécurité en place ne remplace en aucun cas la vigilance constante des adultes."
       ]},
       {h:"6. PARKING",p:[
         "Les véhicules doivent être stationnés exclusivement sur le parking principal. La capacité maximale du parking est limitée à **7 véhicules**. Merci de limiter le bruit en arrivant et en repartant."
@@ -1392,49 +1397,50 @@ const CONTRACT_DATA={
       {h:"7. NETTOYAGE",p:[
         "§ 7.1 État attendu à la restitution",
         "La propriété devra être rendue propre et rangée. Un état des lieux sera effectué en fin de séjour. En cas de non-respect de ces consignes, des frais de nettoyage supplémentaires pourront être appliqués.",
-        "Le matériel et les produits d’entretien sont mis à disposition des occupants. Des lave-vaisselle, machine à laver ainsi que les produits nécessaires sont également disponibles.",
+        "Le matériel et les produits d'entretien sont mis à disposition des occupants. Des lave-vaisselle, machine à laver ainsi que les produits nécessaires sont également disponibles.",
         "§ 7.2 Prestations incluses",
         "Sont inclus dans la prestation :",
-        "• **le nettoyage des sols, salles de bain et WC**,",
-        "• **le lavage et le repassage du linge de maison, les lits préparés à l’arrivée**.",
+        "• le nettoyage des sols, salles de bain et WC,",
+        "• le lavage et le repassage du linge de maison, les lits préparés à l'arrivée.",
         "§ 7.3 Obligations du Locataire",
         "Le Locataire devra notamment :",
-        "• **nettoyer les appareils électroménagers ainsi que le barbecue**,",
-        "• **laver et ranger les meubles, jouets, jeux et équipements déplacés**,",
-        "• **fermer les sacs poubelles et les déposer dans les bacs prévus à cet effet**."
+        "• nettoyer les appareils électroménagers ainsi que le barbecue,",
+        "• laver et ranger la vaisselle,",
+        "• remettre en place les meubles, jouets, jeux et équipements déplacés,",
+        "• fermer les sacs poubelles et les déposer dans les bacs prévus à cet effet."
       ]},
       {h:"8. WI-FI / ACCÈS INTERNET",p:[
         "Un accès Internet Wi-Fi est mis gracieusement à disposition. Le Propriétaire ne saurait être tenu responsable en cas de dysfonctionnement, interruption ou perturbation du service.",
-        "Le Locataire s’engage à utiliser la connexion Internet de manière responsable et conforme à la législation en vigueur. Toute utilisation illicite, contraire à l’ordre public, aux bonnes mœurs ou portant atteinte aux droits des tiers est strictement interdite."
+        "Le Locataire s'engage à utiliser la connexion Internet de manière responsable et conforme à la législation en vigueur. Toute utilisation illicite, contraire à l'ordre public, aux bonnes mœurs ou portant atteinte aux droits des tiers est strictement interdite."
       ]},
       {h:"9. RESPONSABILITÉ ÉCOLOGIQUE",p:[
         "§ 9.1 Tri des déchets",
         "Des poubelles de tri sélectif sont mises à disposition. Merci de respecter les consignes de tri.",
-        "§ 9.2 Consommation d’eau et d’énergie",
-        "L’eau et l’énergie doivent être utilisées de manière raisonnable. Merci d’éteindre les lumières et équipements inutilisés.",
+        "§ 9.2 Consommation d'eau et d'énergie",
+        "L'eau et l'énergie doivent être utilisées de manière raisonnable. Merci d'éteindre les lumières et équipements inutilisés.",
         "§ 9.3 WC et fosse septique",
-        "La propriété étant équipée d’une fosse septique, seul le **papier toilette** doit être jeté dans les WC. Toute obstruction des réseaux pourra entraîner des **frais forfaitaires de 350 €**."
+        "La propriété étant équipée d'une fosse septique, seul le **papier toilette** doit être jeté dans les WC. Toute obstruction des réseaux pourra entraîner des frais forfaitaires de 350 €."
       ]},
       {h:"10. ANIMAUX",p:[
-        "Les animaux de compagnie sont bienvenus sous réserve d’accord préalable du Propriétaire ; un forfait de **50 €** sera appliqué."
+        "Les animaux de compagnie sont bienvenus sous réserve d'accord préalable du Propriétaire ; un forfait de **50 €** sera appliqué."
       ]},
       {h:"11. ARRIVÉE ET REMISE DES CLÉS",p:[
-        "L’arrivée se fait en autonomie : les clés sont mises à disposition dans une **boîte à clés sécurisée située à l’arrière de la maison**.",
+        "L'arrivée se fait en autonomie : les clés sont mises à disposition dans une **boîte à clés sécurisée située à l'arrière de la maison**.",
         "**Le code de la boîte à clés est communiqué au Locataire une fois les deux conditions suivantes remplies :**",
-        "• **le présent règlement intérieur signé dès la réservation, avant l’arrivée**,",
-        "• **la caution reçue par virement, avant l’arrivée**."
+        "• le présent règlement intérieur signé dès la réservation, avant l'arrivée,",
+        "• la caution reçue par virement, avant l'arrivée."
       ]},
       {h:"12. CONTACTS PENDANT LE SÉJOUR",p:[
         "Pour toute question ou incident, contactez les Propriétaires :",
-        "**David — 06 20 14 33 22**, **Svitlana — 06 30 86 85 69**"
+        "**David — 06 20 14 33 22**&nbsp;&nbsp;**Svitlana — 06 30 86 85 69**"
       ]},
       {h:"13. SIGNATURE ET ACCEPTATION",p:[
         "§ 13.1 Acceptation du règlement",
-        "**Le présent règlement intérieur est signé dès la réservation, avant l’arrivée.** Sa signature vaut acceptation du présent règlement intérieur et des conditions générales de location.",
+        "Le présent règlement intérieur est **signé dès la réservation, avant l'arrivée**. Sa signature vaut acceptation du présent règlement intérieur et des conditions générales de location.",
         "§ 13.2 Sanctions en cas de non-respect",
-        "!!Le non-respect des consignes de sécurité, des engagements contractuels ou du présent règlement pourra entraîner l’interruption immédiate de la location, sans remboursement.!!",
+        "**Le non-respect des consignes de sécurité, des engagements contractuels ou du présent règlement pourra entraîner l'interruption immédiate de la location, sans remboursement.**",
         "§ 13.3 Responsabilité des accompagnants",
-        "Le Locataire est responsable des personnes qui l’accompagnent et se porte garant de leur comportement durant tout le séjour."
+        "Le Locataire est responsable des personnes qui l'accompagnent et se porte garant de leur comportement durant tout le séjour."
       ]}
     ]
   }
@@ -1477,7 +1483,7 @@ function contractData(domId,r){
          mis en gras ou en rouge s'il ne l'est pas dans l'original. Les sections sans titre
          (h:null) sont la suite de la précédente dans la colonne d'à côté (3.1→3.5, 7.2→7.3). */
       reglementFidele:true,
-      animauxInterdits:true,
+      animauxInterdits:true,animauxForfait:0, // pas d'animaux au Loft : jamais de forfait animaux hérité des Lions
       reglementPages:[[[0],[1,2],[3]],[[4,5,6,7],[8,9,10,11,12],[13,14]]],
       reglement:[
         {h:"1. USAGE GÉNÉRAL",p:[
