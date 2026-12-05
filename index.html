@@ -322,6 +322,26 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .b4l{background:#E6F1FB;color:#185FA5;border:1px dashed #B5D4F4}
 .b5f{background:#3BA9E6;color:#fff}
 /* Dernières modifs (30/11) : liseré = couleur du domaine ; étiquette d'action neutre */
+/* À valider (05/12) */
+.av-box{background:#fff;border:1.5px solid #E7C27A;border-left:5px solid #C27C0E;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.av-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#5c4210;margin-bottom:6px}
+.av-tout{background:#1F7A3D;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer}
+.av-note{font-size:11px;color:#8a857c}
+.av-l{display:grid;grid-template-columns:62px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #f1ede4}
+.av-d{font-size:12px;font-weight:700;color:#5c574f;font-variant-numeric:tabular-nums}
+.av-t{display:flex;flex-direction:column;min-width:0}
+.av-t b{font-size:13px;color:#2f2c27}
+.av-t small{font-size:11px;color:#8a857c}
+.av-t .pill{align-self:flex-start}
+.av-m{font-weight:800;font-size:13.5px;text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+.av-a{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.av-ok{background:#1F7A3D;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.av-voir{background:#fff;color:#5c574f;border:1px solid #d6d2c8;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+.av-att{font-size:11px;color:#B15E00;font-weight:700;white-space:nowrap}
+.av-intro{font-size:12px;color:#6b665e;margin:0 0 10px;line-height:1.45}
+.av-vide{background:#EEF7F0;color:#1F7A3D;border-radius:12px;padding:16px;text-align:center;font-weight:700}
+.tab-pastille{display:inline-block;margin-left:4px;background:#B42318;color:#fff;border-radius:9px;font-size:10px;font-weight:800;padding:0 6px;line-height:16px;vertical-align:middle}
+@media(max-width:520px){.av-l{grid-template-columns:52px 1fr auto}.av-a{grid-column:2/4;flex-direction:row;justify-content:flex-end}}
 .jr{padding:10px 12px 10px 12px;border-bottom:1px solid #efece5;border-left:6px solid #d6d3cc;transition:background .12s}
 .jr:hover{background:#faf9f7}
 .jr-del .jr-nom{text-decoration:line-through;text-decoration-color:#B42318;text-decoration-thickness:1.5px}
@@ -756,7 +776,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-12-05-b';
+const APP_VERSION='2026-12-05-c';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -1645,6 +1665,18 @@ function runMigrations(){
   /* 30/11/2026 : Mathilde a exactement le même suivi financier que Sébastien (gardiennage,
      compte courant, règlements). Si sa fiche avait perdu le mode « gardiennage », on le remet. */
   (D.prestataires||[]).filter(p=>p&&p.name==='Mathilde'&&p.inputMode!=='garde').forEach(p=>{p.inputMode='garde';p.updatedAt=Date.now();});
+  /* 05/12/2026 — Points de départ enregistrés AVANT qu'ils soient datés : deux appareils pouvaient
+     garder chacun le leur (cas de Sébastien : 0 € chez David, 1 500 € chez Svitlana). Chaque
+     enregistrement a laissé une trace datée dans les Dernières modifs, identique partout : on
+     date le point de départ qui correspond à la DERNIÈRE trace, et on met les autres à 1 — à la
+     synchro suivante, c'est donc le plus récent qui gagne sur tous les appareils. */
+  Object.keys(D.comptesDepart||{}).forEach(pid=>{
+    const v=D.comptesDepart[pid];if(!v||v.ts||v.supprime)return;
+    const pr=(D.prestataires||[]).find(x=>x.id===pid);if(!pr)return;
+    const traces=(D.activityLog||[]).filter(it=>it&&typeof it.label==='string'&&it.label.indexOf('Compte courant — point de départ')===0&&it.label.indexOf('('+pr.name+')')>0).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const att=`Compte courant — point de départ ${v.sens==='avance'?'avance':'dette'} ${money(v.montant)} au ${fmt(v.date)} (${pr.name})`;
+    v.ts=(traces[0]&&traces[0].label===att)?(traces[0].ts||1):1;
+  });
   if(!D.domaines)D.domaines=[];
   if(!D.domaines.some(d=>d.id==='d4')&&!((D.deletedIds&&D.deletedIds.domaine)||[]).includes('d4'))
     D.domaines.push({id:'d4',name:'Loft & Sea',color:5,adminOnly:true,createdAt:Date.now(),updatedAt:Date.now()});
@@ -4015,7 +4047,7 @@ function renderBilanCompte(p,y0,m0,nav){
   const leg=`<div class="cx-leg"><span><b style="color:#A32D2D">+</b> augmente ce qu'on ${V.self?'vous':'lui'} doit</span><span><b style="color:#1F7A3D">−</b> le diminue</span><span>✓ validé · ⏳ à valider${isAdmin?' (toucher pour valider)':''}</span>${isAdmin?'<span>💬 ajouter un petit commentaire</span>':''}</div>`;
   const discussion=renderBilanComments(p,cy,cm);
   const bascule=isAdmin?`<div class="bc-bascule">Présentation des bilans : <strong>compte courant</strong> · <a href="#" onclick="event.preventDefault();if(confirm('Revenir à l\\'ancienne présentation des bilans, pour tout le monde ?'))setBilanPresentation('v1')">revenir à l'ancienne</a></div>`:'';
-  return`<div class="bc">${tete}${chipsHtml}${saisie}${renderForfaitsCompte(p,isAdmin)}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${leg}${discussion}${bascule}</div>`;
+  return`<div class="bc">${tete}${renderAValiderPersonne(p,isAdmin)}${chipsHtml}${saisie}${renderForfaitsCompte(p,isAdmin)}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${leg}${discussion}${bascule}</div>`;
 }
 
 /* Libellé d'un mouvement d'argent, lisible des deux côtés. */
@@ -4128,7 +4160,7 @@ function setCompteDepart(pid){
   const sens=(document.getElementById('cc-dep-sens-'+pid)||{}).value||'avance';
   if(!date){showMsgSansPerdre('Il manque la date de démarrage ⚠️');return;}
   if(!D.comptesDepart)D.comptesDepart={};
-  D.comptesDepart[pid]={date,montant:Math.round(montant*100)/100,sens,ts:Date.now()};
+  D.comptesDepart[pid]={date,montant:Math.round(montant*100)/100,sens,ts:Date.now(),par:S.admin?S.admin.name:''};
   const p=gPre(pid);
   logActivity('remboursement',(p.domaines||[])[0]||null,
     `Compte courant — point de départ ${sens==='avance'?'avance':'dette'} ${money(montant)} au ${fmt(date)} (${p.name})`,[pid],true);
@@ -4399,7 +4431,7 @@ function renderCompteSection(p){
           poser (formulaire ci-dessus), ou il manque et c'est le prestataire qui regarde — il n'a
           alors rien à saisir, mais il doit comprendre pourquoi son compte part de zéro. */
       C.dep
-        ?`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Point de départ : <strong>${C.dep.sens==='avance'?'avance':'dette'} de ${money(Math.abs(C.dep.montant))}</strong> au ${fmt(C.dep.date)}.${isAdmin?` <a href="#" onclick="event.preventDefault();if(confirm('Effacer le point de départ ? Les autres lignes sont conservées.')){D.comptesDepart['${p.id}']={supprime:true,ts:Date.now()};saveD();render();}" style="color:#A32D2D">modifier</a>`:''}</div>`
+        ?`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Point de départ : <strong>${C.dep.sens==='avance'?'avance':'dette'} de ${money(Math.abs(C.dep.montant))}</strong> au ${fmt(C.dep.date)}${C.dep.ts>1?` <span style="color:#a9a49a">(fixé${C.dep.par?' par '+C.dep.par:''} le ${new Date(C.dep.ts).toLocaleDateString('fr-FR')} à ${new Date(C.dep.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})</span>`:''}.${isAdmin?` <a href="#" onclick="event.preventDefault();if(confirm('Effacer le point de départ ? Les autres lignes sont conservées.')){D.comptesDepart['${p.id}']={supprime:true,ts:Date.now()};saveD();render();}" style="color:#A32D2D">modifier</a>`:''}</div>`
         :(isAdmin?''
           :`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Aucun point de départ n'a encore été fixé : le compte démarre à zéro et ne totalise que les lignes ci-dessous.</div>`)}
     ${(isAdmin&&actif&&(!_bilanClair||declOuverte('cc-mv-'+p.id)))?`<div class="decl">
@@ -6740,7 +6772,7 @@ function renderAdmin(){
   var notifBanner='';
   /* « Dernières modifs » était masqué pour Svitlana (a2) — David a demandé explicitement
      qu'elle le voie aussi, exactement comme lui : réintégré pour les deux comptes admin. */
-  const tabs=[['calendrier','📅','Planning'],['liste','🎉','Résa /<br>Visite'],['dernieres','🕓','Dernières<br>modifs'],['prestataires','🧑‍🔧','Équipe<br>Domaines'],['bilan','📊','Bilan €'],['clientsExport','📇','Clients<br>/ Export']];
+  const tabs=[['calendrier','📅','Planning'],['liste','🎉','Résa /<br>Visite'],['dernieres','🕓','Dernières<br>modifs'],['prestataires','🧑‍🔧','Équipe<br>Domaines'],['bilan','📊',(()=>{const n=nbAValider();return n?`Bilan €<span class="tab-pastille">${n}</span>`:'Bilan €';})()],['clientsExport','📇','Clients<br>/ Export']];
   let content='';
   if(S.tab==='calendrier')content=renderCalendrier();
   else if(S.tab==='liste')content=renderListeMerged();
@@ -7709,8 +7741,11 @@ function renderBilanAnnuelPresta(p,y){
 function renderBilan(){
   // Dominique (jardinage) apparaît au même titre que les autres prestataires suivis financièrement.
   const bilanPrestas=D.prestataires.filter(p=>p.forfaitMensuel||p.inputMode==='notes'||p.flatRate||p.inputMode==='garde'||p.name==='Dominique');
-  const subTab=S.bilanSubTab||'general';
+  const nAV=nbAValider();
+  /* Svitlana arrive directement sur « À valider » s'il y a quelque chose à valider. */
+  const subTab=S.bilanSubTab||((S.admin&&S.admin.id==='a2'&&nAV)?'avalider':'general');
   const tabsHtml=`<div class="tabs tabs-bilan" style="margin-bottom:10px">
+    <button class="tab${subTab==='avalider'?' active':''}" onclick="setBilanSubTab('avalider')"><span class="tab-ic">✅</span><span class="tab-lbl">À valider</span>${nAV?`<span class="tab-cc" style="color:#fff;background:#B42318;border-radius:9px;padding:0 6px">${nAV}</span>`:'<span class="tab-cc" style="color:#1F7A3D">✓</span>'}</button>
     <button class="tab${subTab==='general'?' active':''}" onclick="setBilanSubTab('general')"><span class="tab-ic">📊</span><span class="tab-lbl">Général</span></button>
     ${/* Pour Misha et Sacha, l'initiale n'apprenait rien : à sa place, le solde du compte
           courant à jour, pour qu'on sache où on en est avec eux sans ouvrir l'onglet. */
@@ -7722,6 +7757,7 @@ function renderBilan(){
             :`<span class="tab-ic">${initials(p.name)}</span><span class="tab-lbl">${p.name}</span>`}</button>`;
       }).join('')}
   </div>`;
+  if(subTab==='avalider')return tabsHtml+renderAValiderTous();
   if(subTab!=='general'){
     const p=D.prestataires.find(x=>x.id===subTab);
     if(p){
@@ -7736,6 +7772,142 @@ function renderBilan(){
   return tabsHtml+renderBilanGeneral();
 }
 function setBilanSubTab(t){S.bilanSubTab=t;render();}
+/* ═══════════ À VALIDER (05/12/2026) ═══════════
+   David : « quand Svitlana ouvre Sacha et Misha, des lignes à valider, mais à part… en haut,
+   ça serait beaucoup plus simple ». Toutes les lignes en attente, d'où qu'elles viennent
+   (prestations, ménages, gardiennages, travaux/avancées, encaissements, paiements faits), sont
+   réunies dans UNE liste : un onglet « À valider » en tête de Bilan €, et un encadré en haut du
+   bilan de chaque prestataire. Valider ici = exactement la même chose que valider ligne par
+   ligne dans le planning ou le bilan (mêmes champs, même trace dans les Dernières modifs).
+   Fenêtre : du point de départ du compte (ou des 6 derniers mois) jusqu'à aujourd'hui — rien
+   de futur, rien d'annulé. */
+function _avAnnulee(r){return r.status==='annulé'||r.status==='annulée';}
+function _avDebut(pid){const dep=compteDepart(pid);if(dep&&dep.date)return dep.date;const d=new Date();d.setMonth(d.getMonth()-6);return dstr(d);}
+function lignesAValider(pidFiltre){
+  const auj=dstr(new Date());
+  const out=[];
+  const okP=pid=>(!pidFiltre||pid===pidFiltre)&&(D.prestataires||[]).some(x=>x.id===pid);
+  const dansFenetre=(pid,d)=>d&&d<=auj&&d>=_avDebut(pid);
+  (D.reservations||[]).forEach(r=>{
+    if(!r||_avAnnulee(r))return;
+    const client=displayClientName(r)||'—';
+    Object.keys(r.prestaLines||{}).forEach(pid=>{
+      if(!okP(pid))return;
+      (r.prestaLines[pid]||[]).forEach(l=>{
+        if(!l||l.valide)return;
+        const d=r.dateArrivee||r.date;if(!dansFenetre(pid,d))return;
+        out.push({k:'pl|'+r.id+'|'+pid+'|'+l.id,pid,date:d,dom:r.domaine,type:'Prestation',ic:'🧾',lib:l.label||'Prestation',sub:client+' · '+viaLabel(pid,viaOf(l)),montant:+l.montant||0,rid:r.id});
+      });
+    });
+    const mi=getMenageInfo(r);
+    if(mi&&okP(mi.pid)&&!r.menageValide){
+      const d=r.dateDepart||r.dateArrivee||r.date;
+      if(dansFenetre(mi.pid,d))out.push({k:'men|'+r.id,pid:mi.pid,date:d,dom:r.domaine,type:'Ménage',ic:'🧹',lib:'Ménage',sub:client,montant:+mi.montant||0,rid:r.id,aSaisir:!!mi.aSaisir});
+    }
+    Object.keys(r.prestaGarde||{}).forEach(pid=>{
+      if(!okP(pid))return;
+      const nights=(r.prestaGarde[pid]||{}).nights||{};
+      Object.keys(nights).forEach(d=>{
+        const n=nights[d];if(!n||n.valide||!dansFenetre(pid,d))return;
+        out.push({k:'gn|'+r.id+'|'+pid+'|'+d,pid,date:d,dom:r.domaine,type:'Gardiennage',ic:'🛡',lib:'Nuit '+(n.duree==='longue'?'longue':'courte'),sub:client,montant:gardeRate(n.duree),rid:r.id});
+      });
+    });
+  });
+  (D.gardeSchedule||[]).forEach(x=>{
+    if(!x||x.valide||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
+    out.push({k:'gs|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:'Gardiennage',ic:'🛡',lib:'Nuit '+(x.duree==='longue'?'longue':'courte'),sub:'',montant:gardeRate(x.duree)});
+  });
+  (D.travauxSchedule||[]).forEach(x=>{
+    if(!x||x.status==='validé'||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
+    const f=x.forfaitId?(D.forfaits||[]).find(y=>y.id===x.forfaitId):null;
+    out.push({k:'trav|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:f?'Avancée forfait':'Travaux',ic:f?'📐':'🔨',lib:x.note||(f?f.titre:'Travaux'),sub:f?('Forfait « '+f.titre+' »'):travauxAmountLabel(x),montant:x.mode==='forfait'?(+x.montant||0):null});
+  });
+  (D.encaissements||[]).forEach(x=>{
+    if(!x||x.status==='validé'||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
+    out.push({k:'enc|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:'Reçu pour nous',ic:'💰',lib:x.note||x.label||'Encaissement',sub:'',montant:+x.montant||0});
+  });
+  (D.remboursements||[]).forEach(x=>{
+    if(!x||x.status==='validé'||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
+    out.push({k:'remb|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:'Paiement fait',ic:'💳',lib:x.note||x.label||'Paiement fait',sub:'',montant:+x.montant||0});
+  });
+  out.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return out;
+}
+function nbAValider(pid){return lignesAValider(pid).length;}
+/* Applique la validation d'UNE ligne (sans enregistrer) ; renvoie le texte pour le journal. */
+function _avAppliquer(it){
+  const q=it.k.split('|'),t=q[0],qui=S.admin?S.admin.name:'',now=Date.now();
+  if(t==='pl'){const r=D.reservations.find(x=>x.id===q[1]);const l=r&&((r.prestaLines||{})[q[2]]||[]).find(x=>x.id===q[3]);if(!l)return null;l.valide=true;}
+  else if(t==='men'){const r=D.reservations.find(x=>x.id===q[1]);if(!r)return null;r.menageValide=true;}
+  else if(t==='gn'){const r=D.reservations.find(x=>x.id===q[1]);const n=r&&r.prestaGarde&&r.prestaGarde[q[2]]&&r.prestaGarde[q[2]].nights[q[3]];if(!n)return null;n.valide=true;}
+  else if(t==='gs'){const x=(D.gardeSchedule||[]).find(y=>y.id===q[1]);if(!x)return null;x.valide=true;}
+  else{
+    const liste={trav:D.travauxSchedule,enc:D.encaissements,remb:D.remboursements}[t]||[];
+    const x=liste.find(y=>y.id===q[1]);if(!x)return null;x.status='validé';x.validatedBy=qui;x.validatedAt=now;
+  }
+  const accord={'Prestation':'validée','Avancée forfait':'validée','Travaux':'validés'}[it.type]||'validé';
+  return `${it.type} ${accord} — ${gPre(it.pid).name} : ${it.lib}${it.montant!=null?' · '+money(it.montant):''} (${fmt(it.date)})`;
+}
+function validerAV(k){
+  const it=lignesAValider().find(x=>x.k===k);if(!it)return;
+  const txt=_avAppliquer(it);if(!txt)return;
+  logActivity('validée',it.dom||null,txt,[it.pid],false,it.rid);
+  saveD();render();
+}
+function validerTousAV(pid){
+  const L=lignesAValider(pid);if(!L.length)return;
+  if(!confirm(`Valider les ${L.length} ligne${L.length>1?'s':''} de ${gPre(pid).name} ?`))return;
+  let n=0,tot=0;
+  L.forEach(it=>{if(_avAppliquer(it)){n++;tot+=(it.montant||0);}});
+  logActivity('validée',(gPre(pid).domaines||[])[0]||null,`${n} ligne${n>1?'s':''} validée${n>1?'s':''} d'un coup — ${gPre(pid).name} (${money(tot)})`,[pid],false);
+  saveD();showMsg(`${n} ligne${n>1?'s':''} validée${n>1?'s':''} ✓`);render();
+}
+function voirAV(k){
+  const it=lignesAValider().find(x=>x.k===k);if(!it)return;
+  if(it.rid){
+    const r=D.reservations.find(x=>x.id===it.rid);const d=(r&&(r.dateArrivee||r.date))||it.date;
+    S.tab='calendrier';S.calYear=+d.slice(0,4);S.calMonth=+d.slice(5,7)-1;S.selResa=it.rid;S.modal=null;render();
+  }else{
+    S.tab='bilan';S.bilanSubTab=it.pid;if(!S.cxOuverts)S.cxOuverts={};S.cxOuverts[it.date.slice(0,7)]=true;render();
+  }
+}
+function _avLigne(it,isAdmin,avecNom){
+  const dom=gDom(it.dom);
+  const esc=t=>String(t||'').replace(/</g,'&lt;');
+  return`<div class="av-l">
+    <span class="av-d">${fmt(it.date)}</span>
+    <span class="av-t"><b>${it.ic} ${esc(it.lib)}</b><small>${avecNom?`<b>${esc(gPre(it.pid).name)}</b> · `:''}${it.type}${it.sub?' · '+esc(it.sub):''}</small>
+      ${dom&&dom.name&&dom.name!=='—'?`<span class="pill ${PILL[dom.color||0]}" style="font-size:9.5px;margin-top:3px">${dom.name}</span>`:''}</span>
+    <span class="av-m">${it.montant!=null?money(it.montant):'—'}${it.aSaisir?'<small style="color:#B15E00">montant à saisir</small>':''}</span>
+    <span class="av-a">${isAdmin?`<button class="av-ok" onclick="validerAV('${it.k}')">✓ Valider</button>`:'<span class="av-att">⏳ en attente</span>'}
+      ${isAdmin?`<button class="av-voir" onclick="voirAV('${it.k}')">Voir / corriger</button>`:''}</span>
+  </div>`;
+}
+/* Encadré en haut du bilan d'un prestataire. */
+function renderAValiderPersonne(p,isAdmin){
+  const L=lignesAValider(p.id);if(!L.length)return'';
+  const tot=L.reduce((a,x)=>a+(x.montant||0),0);
+  return`<div class="av-box">
+    <div class="av-h"><span>⏳ À valider <b>${L.length}</b> ligne${L.length>1?'s':''} · ${money(tot)}</span>
+      ${isAdmin?`<button class="av-tout" onclick="validerTousAV('${p.id}')">✓ Tout valider</button>`:'<span class="av-note">en attente de validation par David ou Svitlana</span>'}</div>
+    ${L.map(it=>_avLigne(it,isAdmin,false)).join('')}
+  </div>`;
+}
+/* Onglet « À valider » de Bilan € : tout le monde, regroupé par personne. */
+function renderAValiderTous(){
+  const L=lignesAValider();
+  if(!L.length)return`<div class="av-vide">✓ Rien à valider pour l'instant.</div>`;
+  const parP={};L.forEach(it=>{(parP[it.pid]=parP[it.pid]||[]).push(it);});
+  const ordre=Object.keys(parP).sort((a,b)=>parP[b].length-parP[a].length);
+  return`<div class="av-intro">Chaque ligne déclarée par l'équipe, en attente d'accord : <b>prestation, montant, date</b>. « Valider » = d'accord. « Voir / corriger » ouvre l'endroit où la ligne se modifie.</div>`+
+    ordre.map(pid=>{
+      const P=parP[pid],tot=P.reduce((a,x)=>a+(x.montant||0),0);
+      return`<div class="av-box"><div class="av-h"><span><b style="font-size:14px">${gPre(pid).name}</b> · ${P.length} ligne${P.length>1?'s':''} · ${money(tot)}</span>
+        <span style="display:flex;gap:6px"><button class="av-voir" onclick="setBilanSubTab('${pid}')">Son bilan</button><button class="av-tout" onclick="validerTousAV('${pid}')">✓ Tout valider</button></span></div>
+        ${P.map(it=>_avLigne(it,true,false)).join('')}</div>`;
+    }).join('');
+}
+
 function renderBilanGeneral(){
   const viewMode=S.bilanViewMode||'month';
   const y=S.bilanYear,m=S.bilanMonth;
