@@ -339,6 +339,22 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .av-voir{background:#fff;color:#5c574f;border:1px solid #d6d2c8;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
 .av-att{font-size:11px;color:#B15E00;font-weight:700;white-space:nowrap}
 .av-intro{font-size:12px;color:#6b665e;margin:0 0 10px;line-height:1.45}
+.av-tete{border:2px solid #C27C0E;border-left:6px solid #C27C0E;padding:0 0 4px;overflow:hidden;margin-bottom:14px}
+.av-tete .av-h{background:#C27C0E;color:#fff;margin:0;padding:10px 12px}
+.av-tete .av-titre{font-size:14.5px;font-weight:700}
+.av-tete .av-titre b{font-size:17px}
+.av-tete .av-tout{background:#fff;color:#1F7A3D;font-size:13px;padding:7px 14px}
+.av-tete .av-note{color:#fff}
+.av-tete .av-l{padding:9px 12px}
+.av-tete .av-t b{font-size:13.5px;color:#1f1d1a}
+.av-tete .av-t small{color:#57524a}
+.av-tete .av-d{color:#1f1d1a}
+.av-mois{background:#FBF1DD;color:#5c4210;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 12px;border-top:1px solid #EBD3A2;display:flex;justify-content:space-between}
+.av-mois span{text-transform:none;letter-spacing:0;font-weight:700}
+.av-ok-bar{background:#E6F4EA;color:#146C2E;border:1.5px solid #9FD3AE;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;margin:0 0 14px}
+.tab-pav{position:relative}
+.tab-av{position:absolute;top:-6px;right:-4px;background:#B42318;color:#fff;font-size:10.5px;font-weight:800;border-radius:9px;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center;box-shadow:0 0 0 2px #fff;z-index:1}
+@media(max-width:520px){.av-tete .av-l{grid-template-columns:52px 1fr auto;}.av-tete .av-a{grid-column:2/4;flex-direction:row;justify-content:flex-end}}
 .av-vide{background:#EEF7F0;color:#1F7A3D;border-radius:12px;padding:16px;text-align:center;font-weight:700}
 .tab-pastille{display:inline-block;margin-left:4px;background:#B42318;color:#fff;border-radius:9px;font-size:10px;font-weight:800;padding:0 6px;line-height:16px;vertical-align:middle}
 @media(max-width:520px){.av-l{grid-template-columns:52px 1fr auto}.av-a{grid-column:2/4;flex-direction:row;justify-content:flex-end}}
@@ -776,7 +792,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-12-05-c';
+const APP_VERSION='2026-12-05-d';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -4036,7 +4052,6 @@ function renderBilanCompte(p,y0,m0,nav){
       <div class="cx-h1"><span class="cx-ph" style="color:#6b665e">Pas encore ouvert</span>${isAdmin?`<button class="btn btn-sm btn-primary" onclick="setSaisie('depart')">Ouvrir le compte</button>`:''}</div>`;
     sub.push(V.self?'Chaque mois repart de zéro tant que David ou Svitlana n’a pas fixé le point de départ.':'Sans point de départ, chaque mois repart de zéro.');
   }
-  if(attenteTot>0)sub.push(`<span style="color:#B15E00">⏳ <b>${attenteTot}</b> ligne${attenteTot>1?'s':''} à valider</span>`);
   const eng=resteEngage(p.id);
   if(eng)sub.push(`📐 <b>${money(eng)}</b> de forfaits convenus pas encore réalisés`);
   tete+=`<div class="cx-sub">${sub.map(x=>`<span>${x}</span>`).join('')}</div></div>`;
@@ -4047,7 +4062,7 @@ function renderBilanCompte(p,y0,m0,nav){
   const leg=`<div class="cx-leg"><span><b style="color:#A32D2D">+</b> augmente ce qu'on ${V.self?'vous':'lui'} doit</span><span><b style="color:#1F7A3D">−</b> le diminue</span><span>✓ validé · ⏳ à valider${isAdmin?' (toucher pour valider)':''}</span>${isAdmin?'<span>💬 ajouter un petit commentaire</span>':''}</div>`;
   const discussion=renderBilanComments(p,cy,cm);
   const bascule=isAdmin?`<div class="bc-bascule">Présentation des bilans : <strong>compte courant</strong> · <a href="#" onclick="event.preventDefault();if(confirm('Revenir à l\\'ancienne présentation des bilans, pour tout le monde ?'))setBilanPresentation('v1')">revenir à l'ancienne</a></div>`:'';
-  return`<div class="bc">${tete}${renderAValiderPersonne(p,isAdmin)}${chipsHtml}${saisie}${renderForfaitsCompte(p,isAdmin)}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${leg}${discussion}${bascule}</div>`;
+  return`<div class="bc">${renderAValiderPersonne(p,isAdmin,true)}${tete}${chipsHtml}${saisie}<div class="cx-comptes" id="bloc-cx">${anHtml}</div>${renderForfaitsCompte(p,isAdmin)}${leg}${discussion}${bascule}</div>`;
 }
 
 /* Libellé d'un mouvement d'argent, lisible des deux côtés. */
@@ -7741,23 +7756,27 @@ function renderBilanAnnuelPresta(p,y){
 function renderBilan(){
   // Dominique (jardinage) apparaît au même titre que les autres prestataires suivis financièrement.
   const bilanPrestas=D.prestataires.filter(p=>p.forfaitMensuel||p.inputMode==='notes'||p.flatRate||p.inputMode==='garde'||p.name==='Dominique');
-  const nAV=nbAValider();
-  /* Svitlana arrive directement sur « À valider » s'il y a quelque chose à valider. */
-  const subTab=S.bilanSubTab||((S.admin&&S.admin.id==='a2'&&nAV)?'avalider':'general');
+  /* 05/12 — David : « quand tu vas dans Misha, Sacha… on commence par À valider, ensuite on
+     voit les mois ». Plus d'onglet « À valider » séparé : chaque personne a sa pastille rouge
+     (nombre de lignes en attente) sur son onglet, et son bilan s'ouvre sur ses lignes à valider.
+     Svitlana arrive directement sur la première personne qui a quelque chose à valider. */
+  const premierAV=bilanPrestas.find(p=>nbAValider(p.id)>0);
+  let subTab=S.bilanSubTab;
+  if(!subTab||subTab==='avalider')subTab=(S.admin&&S.admin.id==='a2'&&premierAV)?premierAV.id:'general';
   const tabsHtml=`<div class="tabs tabs-bilan" style="margin-bottom:10px">
-    <button class="tab${subTab==='avalider'?' active':''}" onclick="setBilanSubTab('avalider')"><span class="tab-ic">✅</span><span class="tab-lbl">À valider</span>${nAV?`<span class="tab-cc" style="color:#fff;background:#B42318;border-radius:9px;padding:0 6px">${nAV}</span>`:'<span class="tab-cc" style="color:#1F7A3D">✓</span>'}</button>
     <button class="tab${subTab==='general'?' active':''}" onclick="setBilanSubTab('general')"><span class="tab-ic">📊</span><span class="tab-lbl">Général</span></button>
     ${/* Pour Misha et Sacha, l'initiale n'apprenait rien : à sa place, le solde du compte
           courant à jour, pour qu'on sache où on en est avec eux sans ouvrir l'onglet. */
       bilanPrestas.map(p=>{
         const cc=compteActif(p)?computeCompteCourant(p):null;
         const teinte=cc?(cc.solde>0.005?'#A32D2D':cc.solde<-0.005?'#1F7A3D':'#8a857c'):'';
-        return`<button class="tab${subTab===p.id?' active':''}" onclick="setBilanSubTab('${p.id}')">${
+        const nv=nbAValider(p.id);
+        const pastille=nv?`<span class="tab-av" title="${nv} ligne${nv>1?'s':''} à valider">${nv}</span>`:'';
+        return`<button class="tab tab-pav${subTab===p.id?' active':''}" onclick="setBilanSubTab('${p.id}')">${pastille}${
           cc?`<span class="tab-lbl">${p.name}</span><span class="tab-cc" style="color:${teinte}">${money(cc.solde)}</span>`
             :`<span class="tab-ic">${initials(p.name)}</span><span class="tab-lbl">${p.name}</span>`}</button>`;
       }).join('')}
   </div>`;
-  if(subTab==='avalider')return tabsHtml+renderAValiderTous();
   if(subTab!=='general'){
     const p=D.prestataires.find(x=>x.id===subTab);
     if(p){
@@ -7766,7 +7785,9 @@ function renderBilan(){
       const yA=S.adminPrestaYear||new Date().getFullYear();
       const annuel=renderBilanAnnuelPresta(p,yA);
       const replie=bilanClairActif()&&suiviFinancier(p);
-      return tabsHtml+(replie?`<details class="bx-annuel"><summary>📅 Récap ${yA} par poste — ${p.name}</summary>${annuel}</details>`:`<div style="margin-top:14px">${annuel}</div>`)+renderPrestaDetailAdmin(p);
+      /* Ordre : À valider → compte et mois (dans renderPrestaDetailAdmin) → récap annuel replié, en bas. */
+      return tabsHtml+(replie?renderPrestaDetailAdmin(p)+`<details class="bx-annuel"><summary>📅 Récap ${yA} par poste — ${p.name}</summary>${annuel}</details>`
+        :`<div style="margin-top:14px">${annuel}</div>`+renderPrestaDetailAdmin(p));
     }
   }
   return tabsHtml+renderBilanGeneral();
@@ -7820,7 +7841,7 @@ function lignesAValider(pidFiltre){
   (D.travauxSchedule||[]).forEach(x=>{
     if(!x||x.status==='validé'||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
     const f=x.forfaitId?(D.forfaits||[]).find(y=>y.id===x.forfaitId):null;
-    out.push({k:'trav|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:f?'Avancée forfait':'Travaux',ic:f?'📐':'🔨',lib:x.note||(f?f.titre:'Travaux'),sub:f?('Forfait « '+f.titre+' »'):travauxAmountLabel(x),montant:x.mode==='forfait'?(+x.montant||0):null});
+    out.push({k:'trav|'+x.id,pid:x.pid,date:x.date,dom:x.domaine,type:f?'Avancée forfait':'Travaux',ic:f?'📐':'🔨',lib:x.note||(f?f.titre:'Travaux'),sub:f?('Forfait « '+f.titre+' »'):travauxAmountLabel(x),montant:x.mode==='forfait'?(+x.montant||0):(x.heures?Math.round(x.heures*TRAVAUX_RATE*100)/100:null)});
   });
   (D.encaissements||[]).forEach(x=>{
     if(!x||x.status==='validé'||!okP(x.pid)||!dansFenetre(x.pid,x.date))return;
@@ -7883,14 +7904,23 @@ function _avLigne(it,isAdmin,avecNom){
       ${isAdmin?`<button class="av-voir" onclick="voirAV('${it.k}')">Voir / corriger</button>`:''}</span>
   </div>`;
 }
-/* Encadré en haut du bilan d'un prestataire. */
-function renderAValiderPersonne(p,isAdmin){
-  const L=lignesAValider(p.id);if(!L.length)return'';
+/* Bloc d'ouverture du bilan d'un prestataire (05/12) : c'est la PREMIÈRE chose qu'on voit
+   en ouvrant Misha, Sacha, etc. Toujours affiché — vert « rien à valider » quand tout est à
+   jour, sinon les lignes en attente regroupées par mois, avec « Valider » sur chacune et
+   « Tout valider ». Les mois du compte viennent juste après. */
+function renderAValiderPersonne(p,isAdmin,toujours){
+  const L=lignesAValider(p.id);
+  if(!L.length)return toujours?`<div class="av-ok-bar">✓ Rien à valider${isAdmin?` pour ${String(p.name).replace(/</g,'&lt;')}`:''} — tout est à jour</div>`:'';
   const tot=L.reduce((a,x)=>a+(x.montant||0),0);
-  return`<div class="av-box">
-    <div class="av-h"><span>⏳ À valider <b>${L.length}</b> ligne${L.length>1?'s':''} · ${money(tot)}</span>
+  const parMois={};L.forEach(it=>{const k=String(it.date).slice(0,7);(parMois[k]=parMois[k]||[]).push(it);});
+  const corps=Object.keys(parMois).sort().map(k=>{
+    const P=parMois[k],[yy,mm]=k.split('-').map(Number);
+    return`<div class="av-mois">${MONTHS_FR[mm-1]} ${yy} <span>${P.length} ligne${P.length>1?'s':''} · ${money(P.reduce((a,x)=>a+(x.montant||0),0))}</span></div>${P.map(it=>_avLigne(it,isAdmin,false)).join('')}`;
+  }).join('');
+  return`<div class="av-box av-tete">
+    <div class="av-h"><span class="av-titre">⏳ À valider <b>${L.length}</b> ligne${L.length>1?'s':''} · ${money(tot)}</span>
       ${isAdmin?`<button class="av-tout" onclick="validerTousAV('${p.id}')">✓ Tout valider</button>`:'<span class="av-note">en attente de validation par David ou Svitlana</span>'}</div>
-    ${L.map(it=>_avLigne(it,isAdmin,false)).join('')}
+    ${corps}
   </div>`;
 }
 /* Onglet « À valider » de Bilan € : tout le monde, regroupé par personne. */
