@@ -756,7 +756,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-12-04-a';
+const APP_VERSION='2026-12-05-b';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -1620,8 +1620,8 @@ const DEF={
   prestaLastSeen:{},
   reservations:[],
   admins:[
-    {id:'a1',name:'David',pin:'1978',pinV:3,tel:'0620143322',token:'adm_david_x7q2'},
-    {id:'a2',name:'Svitlana',pin:'1982',pinV:3,tel:'0630868569',token:'adm_svitlana_k4m9'}
+    {id:'a1',name:'David',pin:'1984',pinV:4,tel:'0620143322',token:'adm_david_x7q2'},
+    {id:'a2',name:'Svitlana',pin:'1984',pinV:4,tel:'0630868569',token:'adm_svitlana_k4m9'}
   ]
 };
 
@@ -1656,7 +1656,10 @@ function runMigrations(){
      ensuite depuis l'app. */
   if(!D.codesAcces)D.codesAcces={};
   Object.entries(CODES_PRESTA_DEPART).forEach(([pid,pin])=>{if(!D.codesAcces[pid]&&(D.prestataires||[]).some(x=>x.id===pid))D.codesAcces[pid]={pin,ts:1};});
-  (D.admins||[]).forEach(a=>{if((a.id==='a1'||a.id==='a2')&&(+a.pinV||0)<3){a.pin=(a.id==='a1'?'1978':'1982');a.pinV=3;a.updatedAt=Date.now();}});
+  /* 05/12/2026 — David : code 1984 pour lui ET pour Svitlana. Même code → l'écran de connexion
+     demande « Qui êtes-vous ? » (David / Svitlana). Posé une seule fois (pinV 4) : un code changé
+     ensuite dans « Mon code » n'est plus jamais écrasé. */
+  (D.admins||[]).forEach(a=>{if((a.id==='a1'||a.id==='a2')&&(+a.pinV||0)<4){a.pin='1984';a.pinV=4;a.updatedAt=Date.now();}});
   if(!D.visites)D.visites=[];
   if(!D.activityLog)D.activityLog=[];
   if(!D.adminLastSeen)D.adminLastSeen={};
@@ -1814,12 +1817,33 @@ function empreinteItem(x,nested){
   try{return JSON.stringify(o);}catch(e){return String(Math.random());}
 }
 let _empreintes={};
+/* 05/12/2026 — Les lignes RANGÉES DANS une réservation (prestations, paiements, commentaires)
+   n'avaient aucun horodatage : à la fusion, l'appareil qui synchronisait gardait toujours SA
+   version de la ligne. Cas réel : Misha passe une prestation de « Via DS » à « Via Ozarko » sur
+   son téléphone ; l'ordinateur, resté sur « Via DS », garde sa version et la renvoie au serveur
+   → la correction de Misha est écrasée. Désormais chaque ligne imbriquée est datée à sa
+   modification (fieldsUpdatedAt), exactement comme les réservations, et la fusion garde la
+   version modifiée le plus récemment, d'où qu'elle vienne. */
+function sousLignes(x,nested){
+  const out=[];
+  (nested||[]).forEach(function(k){
+    const v=x[k];if(!v)return;
+    if(Array.isArray(v))v.forEach(function(it){if(it&&it.id)out.push([k+'|'+it.id,it]);});
+    else if(typeof v==='object')Object.keys(v).forEach(function(sk){(Array.isArray(v[sk])?v[sk]:[]).forEach(function(it){if(it&&it.id)out.push([k+'|'+sk+'|'+it.id,it]);});});
+  });
+  return out;
+}
+function empreinteSousLigne(it){
+  const o={};Object.keys(it).sort().forEach(function(k){if(CHAMPS_HORS_EMPREINTE.indexOf(k)<0)o[k]=it[k];});
+  try{return JSON.stringify(o);}catch(e){return String(Math.random());}
+}
 /* Appelé à CHAQUE enregistrement, avant l'écriture : date ce qui vient d'être modifié ici. */
 function tamponnerModifsLocales(){
   const now=Date.now();
   LISTES_SUIVIES.forEach(function(paire){
     const cle=paire[0],nested=paire[1];
     const suivi=_empreintes[cle]||(_empreintes[cle]={});
+    const suiviSous=nested?(_empreintes[cle+'§']||(_empreintes[cle+'§']={})):null;
     (D[cle]||[]).forEach(function(x){
       if(!x||!x.id)return;
       const e=empreinteItem(x,nested);
@@ -1827,18 +1851,32 @@ function tamponnerModifsLocales(){
       if(avant!==undefined&&avant!==e)x.fieldsUpdatedAt=now;
       else if(avant===undefined&&!x.fieldsUpdatedAt)x.fieldsUpdatedAt=x.updatedAt||x.createdAt||1;
       suivi[x.id]=e;
+      if(suiviSous)sousLignes(x,nested).forEach(function(pr){
+        const k=x.id+'|'+pr[0],it=pr[1],es=empreinteSousLigne(it),av=suiviSous[k];
+        if(av!==undefined&&av!==es)it.fieldsUpdatedAt=now;           // ligne modifiée ici
+        else if(av===undefined&&!it.fieldsUpdatedAt)it.fieldsUpdatedAt=_empreintesPretes?now:(it.updatedAt||it.createdAt||1); // ligne ajoutée ici
+        suiviSous[k]=es;
+      });
     });
   });
+  _empreintesPretes=true; // tout est suivi désormais : une ligne inconnue sera une ligne ajoutée ici
 }
 /* Appelé après CHAQUE fusion : ce qui vient du serveur n'est pas une modification faite ici,
    il ne faut donc surtout pas le dater comme telle. */
+let _empreintesPretes=false;
 function reinitEmpreintes(){
   _empreintes={};
   LISTES_SUIVIES.forEach(function(paire){
     const cle=paire[0],nested=paire[1];
     const suivi=_empreintes[cle]={};
-    (D[cle]||[]).forEach(function(x){if(x&&x.id)suivi[x.id]=empreinteItem(x,nested);});
+    const suiviSous=nested?(_empreintes[cle+'§']={}):null;
+    (D[cle]||[]).forEach(function(x){
+      if(!x||!x.id)return;
+      suivi[x.id]=empreinteItem(x,nested);
+      if(suiviSous)sousLignes(x,nested).forEach(function(pr){suiviSous[x.id+'|'+pr[0]]=empreinteSousLigne(pr[1]);});
+    });
   });
+  _empreintesPretes=true;
 }
 /* À égalité (aucune des deux versions n'a été modifiée depuis, ou données anciennes sans
    horodatage), on garde la version locale : c'est le comportement historique, qui protège une
@@ -1847,7 +1885,7 @@ function plusRecent(rem,loc){
   if(!rem)return loc;
   if(!loc)return rem;
   const rF=+rem.fieldsUpdatedAt||0,lF=+loc.fieldsUpdatedAt||0;
-  if(rF&&lF)return rF>lF?rem:loc;
+  if(rF&&lF){if(rF!==lF)return rF>lF?rem:loc;return departage(rem,loc);}
   /* L'un des deux appareils tourne encore sur une version qui ne date pas les champs modifiés
      (mise à jour pas encore rechargée, page gardée en cache par le navigateur…). On retombe
      alors sur l'horodatage général de la réservation, que TOUTES les versions entretiennent :
@@ -1855,7 +1893,15 @@ function plusRecent(rem,loc){
      téléphone — exactement le symptôme « je change le prix chez Svitlana et ça n'arrive pas ». */
   const rU=+rem.updatedAt||+rem.createdAt||0,lU=+loc.updatedAt||+loc.createdAt||0;
   if(rU!==lU)return rU>lU?rem:loc;
-  return loc;
+  return departage(rem,loc);
+}
+/* 05/12/2026 — Deux versions d'un même élément avec EXACTEMENT la même date mais un contenu
+   différent : avant, chaque appareil gardait la sienne… pour toujours (cas de Svitlana : une
+   somme différente sur son ordinateur et sur son téléphone). On départage désormais de la même
+   façon sur tous les appareils, pour qu'ils finissent toujours par afficher la même chose. */
+function departage(rem,loc){
+  const a=empreinteSousLigne(rem),b=empreinteSousLigne(loc);
+  return a===b?loc:(a>b?rem:loc);
 }
 function mergeById(remoteArr,localArr,deletedIds){
   const map={};
@@ -1868,6 +1914,16 @@ function mergeById(remoteArr,localArr,deletedIds){
    élément — jamais en bloc. Utilisé pour que le commentaire ou le paiement ajouté par une
    personne (ex. Misha) ne soit jamais silencieusement effacé par la sauvegarde d'une autre
    personne (ex. David) qui travaillait sur une version de la réservation pas encore à jour. */
+/* Lignes imbriquées : avant le 05/12/2026 aucune n'était datée. Une version datée a donc
+   forcément été modifiée depuis (par un appareil à jour) : elle l'emporte sur une version jamais
+   datée. Deux versions datées : la plus récente. À égalité : la version locale. */
+function plusRecenteLigne(rem,loc){
+  const rF=+rem.fieldsUpdatedAt||0,lF=+loc.fieldsUpdatedAt||0;
+  if(rF!==lF)return rF>lF?rem:loc;
+  /* Même milliseconde des deux côtés avec des contenus différents (rarissime) : on départage
+     de la même façon sur tous les appareils, pour qu'ils finissent toujours d'accord. */
+  return departage(rem,loc);
+}
 function mergeNestedArr(remoteArr,localArr,deletedIds){
   /* Filet : un paiement, un commentaire ou une prestation sans identifiant était purement et
      simplement effacé par la fusion — silencieusement, alors que sa trace restait dans
@@ -1876,7 +1932,10 @@ function mergeNestedArr(remoteArr,localArr,deletedIds){
   stamp(remoteArr);stamp(localArr);
   const rMap={};(remoteArr||[]).forEach(x=>{if(x&&x.id)rMap[x.id]=x;});
   const lMap={};(localArr||[]).forEach(x=>{if(x&&x.id)lMap[x.id]=x;});
-  const map=Object.assign({},rMap,lMap); // la version locale gagne si l'élément a été modifié des deux côtés
+  /* Élément présent des deux côtés : la version modifiée le plus récemment (fieldsUpdatedAt),
+     d'où qu'elle vienne. À égalité ou sans date, la version locale (comportement historique). */
+  const map=Object.assign({},rMap);
+  Object.keys(lMap).forEach(id=>{map[id]=rMap[id]?plusRecenteLigne(rMap[id],lMap[id]):lMap[id];});
   (deletedIds||new Set()).forEach(id=>{delete map[id];});
   const order=[];
   (remoteArr||[]).forEach(x=>{if(x&&x.id&&map[x.id]!==undefined&&!order.includes(x.id))order.push(x.id);});
@@ -2018,7 +2077,16 @@ function mergeRemoteSnapshot(remote){
   merged.encaissements=mergeById(remote.encaissements,D.encaissements,del('encaissement'));
   merged.comptesMouvements=mergeById(remote.comptesMouvements,D.comptesMouvements,del('compte'));
   merged.forfaits=mergeById(remote.forfaits,D.forfaits,del('forfait'));
-  merged.comptesDepart=Object.assign({},remote.comptesDepart,D.comptesDepart);
+  /* Soldes de départ : avant, la version de l'appareil gagnait toujours → un solde de départ
+     corrigé sur un appareil ne passait jamais sur l'autre, et les deux affichaient un compte
+     différent. Désormais : le plus récemment modifié (ts) ; à égalité, même départage partout. */
+  merged.comptesDepart={};
+  new Set([...Object.keys(remote.comptesDepart||{}),...Object.keys(D.comptesDepart||{})]).forEach(pid=>{
+    const a=(remote.comptesDepart||{})[pid],b=(D.comptesDepart||{})[pid];
+    if(!a||!b){merged.comptesDepart[pid]=a||b;return;}
+    const ta=+a.ts||0,tb=+b.ts||0;
+    merged.comptesDepart[pid]=ta!==tb?(ta>tb?a:b):departage(a,b);
+  });
   merged.factures=mergeById(remote.factures,D.factures,del('facture'));
   merged.gardeSchedule=mergeById(remote.gardeSchedule,D.gardeSchedule,del('garde'));
   merged.dominiqueSchedule=mergeById(remote.dominiqueSchedule,D.dominiqueSchedule,del('dominique'));
@@ -2361,7 +2429,9 @@ function viaOptions(pid){
   const name=(gPre(pid)||{}).name||'';
   /* Plus aucune notion d'« espèces » ni de « cash » dans l'application : on nomme le circuit,
      pas le moyen de paiement — c'est moins ambigu et ça ne laisse rien traîner d'équivoque. */
-  if(pid==='p1')return[['ds','Via DS'],['structure',`Via Ozarko (${name})`],['cash_presta',`Réglé en direct (${name})`],['cash_ds','Via Svitlana']];
+  /* Misha : « Via Ozarko » en PREMIER — c'est le choix proposé d'office quand il saisit une
+     prestation (99 % du temps c'est Ozarko qui encaisse — David, 05/12/2026). */
+  if(pid==='p1')return[['structure',`Via Ozarko (${name})`],['ds','Via DS'],['cash_presta',`Réglé en direct (${name})`],['cash_ds','Via Svitlana']];
   if(pid==='p2')return[['ds','Via DS'],['cash_presta',`Réglé en direct (${name})`],['cash_ds','Via Svitlana']];
   return[['ds','Via DS'],['cash_presta','Réglé en direct'],['cash_ds','Via Svitlana']];
 }
@@ -3205,7 +3275,7 @@ function menageDansMois(r,y,m){
    ══════════════════════════════════════════════════════════════════════════════════════ */
 const COMPTE_MODES=[['especes','💶 Espèces'],['facture','🧾 Facture réglée'],['virement','🏦 Virement'],['autre','Autre']];
 function compteModeLabel(m){const o=COMPTE_MODES.find(x=>x[0]===m);return o?o[1]:'Autre';}
-function compteDepart(pid){return (D.comptesDepart||{})[pid]||null;}
+function compteDepart(pid){const v=(D.comptesDepart||{})[pid];return v&&!v.supprime?v:null;} // supprime : effacé (daté, pour que la synchro ne le fasse pas revenir)
 function finDeMois(y,m){return dstr(new Date(y,m+1,0));}
 /* Le mois compte dès lors qu'il se termine APRÈS le jour de démarrage : avec un démarrage au
    31/08, août est déjà soldé par l'avance, et septembre est le premier mois qui s'ajoute. */
@@ -4058,7 +4128,7 @@ function setCompteDepart(pid){
   const sens=(document.getElementById('cc-dep-sens-'+pid)||{}).value||'avance';
   if(!date){showMsgSansPerdre('Il manque la date de démarrage ⚠️');return;}
   if(!D.comptesDepart)D.comptesDepart={};
-  D.comptesDepart[pid]={date,montant:Math.round(montant*100)/100,sens};
+  D.comptesDepart[pid]={date,montant:Math.round(montant*100)/100,sens,ts:Date.now()};
   const p=gPre(pid);
   logActivity('remboursement',(p.domaines||[])[0]||null,
     `Compte courant — point de départ ${sens==='avance'?'avance':'dette'} ${money(montant)} au ${fmt(date)} (${p.name})`,[pid],true);
@@ -4329,7 +4399,7 @@ function renderCompteSection(p){
           poser (formulaire ci-dessus), ou il manque et c'est le prestataire qui regarde — il n'a
           alors rien à saisir, mais il doit comprendre pourquoi son compte part de zéro. */
       C.dep
-        ?`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Point de départ : <strong>${C.dep.sens==='avance'?'avance':'dette'} de ${money(Math.abs(C.dep.montant))}</strong> au ${fmt(C.dep.date)}.${isAdmin?` <a href="#" onclick="event.preventDefault();if(confirm('Effacer le point de départ ? Les autres lignes sont conservées.')){delete D.comptesDepart['${p.id}'];saveD();render();}" style="color:#A32D2D">modifier</a>`:''}</div>`
+        ?`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Point de départ : <strong>${C.dep.sens==='avance'?'avance':'dette'} de ${money(Math.abs(C.dep.montant))}</strong> au ${fmt(C.dep.date)}.${isAdmin?` <a href="#" onclick="event.preventDefault();if(confirm('Effacer le point de départ ? Les autres lignes sont conservées.')){D.comptesDepart['${p.id}']={supprime:true,ts:Date.now()};saveD();render();}" style="color:#A32D2D">modifier</a>`:''}</div>`
         :(isAdmin?''
           :`<div style="font-size:11px;color:#8a857c;margin-bottom:9px">Aucun point de départ n'a encore été fixé : le compte démarre à zéro et ne totalise que les lignes ci-dessous.</div>`)}
     ${(isAdmin&&actif&&(!_bilanClair||declOuverte('cc-mv-'+p.id)))?`<div class="decl">
@@ -9260,7 +9330,7 @@ function buildFullBackupWorkbook(){
     'Facture du mois':x.factureKey||''
   }));
   const CCD_H=['ID Prestataire','Prestataire','Date de départ','Sens','Montant €'];
-  const ccdRows=Object.entries(D.comptesDepart||{}).map(([pid,v])=>({
+  const ccdRows=Object.entries(D.comptesDepart||{}).filter(([pid,v])=>v&&!v.supprime).map(([pid,v])=>({
     'ID Prestataire':pid,'Prestataire':gPre(pid).name,'Date de départ':v.date||'',
     'Sens':v.sens==='avance'?'Avance versée':'Dette','Montant €':v.montant||0
   }));
@@ -9827,7 +9897,7 @@ function applyRestoreDiff(diff){
   (diff.comptesMouvementsToAdd||[]).forEach(x=>{if(!D.comptesMouvements)D.comptesMouvements=[];D.comptesMouvements.push(x);});
   if(diff.comptesDepart&&Object.keys(diff.comptesDepart).length){
     if(!D.comptesDepart)D.comptesDepart={};
-    Object.entries(diff.comptesDepart).forEach(([pid,v])=>{if(!D.comptesDepart[pid])D.comptesDepart[pid]=v;});
+    Object.entries(diff.comptesDepart).forEach(([pid,v])=>{if(!D.comptesDepart[pid]||D.comptesDepart[pid].supprime)D.comptesDepart[pid]=Object.assign({},v,{ts:Date.now()});});
   }
   diff.gardeScheduleToAdd.forEach(g=>{if(!D.gardeSchedule)D.gardeSchedule=[];D.gardeSchedule.push(g);});
   diff.dominiqueToAdd.forEach(d=>{if(!D.dominiqueSchedule)D.dominiqueSchedule=[];D.dominiqueSchedule.push(d);});
