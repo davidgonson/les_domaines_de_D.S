@@ -355,6 +355,16 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .tab-pav{position:relative}
 .tab-av{position:absolute;top:-6px;right:-4px;background:#B42318;color:#fff;font-size:10.5px;font-weight:800;border-radius:9px;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center;box-shadow:0 0 0 2px #fff;z-index:1}
 @media(max-width:520px){.av-tete .av-l{grid-template-columns:52px 1fr auto;}.av-tete .av-a{grid-column:2/4;flex-direction:row;justify-content:flex-end}}
+.cav-suivi{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.cav-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cav-l{font-size:12px;font-weight:700;color:#3f3b35;width:72px;flex-shrink:0}
+.cav-seg{display:inline-flex;border:1.5px solid #cfcac0;border-radius:8px;overflow:hidden;background:#fff}
+.cav-b{border:none;background:#fff;color:#8a857c;font:inherit;font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer}
+.cav-b+.cav-b{border-left:1.5px solid #cfcac0}
+.cav-b.on.ok{background:#146C2E;color:#fff}.cav-b.on.ko{background:#B3261E;color:#fff}.cav-b.on.bl{background:#0C447C;color:#fff}
+.cav-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.cav-pill{font-size:10.5px;font-weight:800;border-radius:10px;padding:2px 8px;color:#fff}
+.cav-pill.ok{background:#146C2E}.cav-pill.ko{background:#B3261E}
 .av-vide{background:#EEF7F0;color:#1F7A3D;border-radius:12px;padding:16px;text-align:center;font-weight:700}
 .tab-pastille{display:inline-block;margin-left:4px;background:#B42318;color:#fff;border-radius:9px;font-size:10px;font-weight:800;padding:0 6px;line-height:16px;vertical-align:middle}
 @media(max-width:520px){.av-l{grid-template-columns:52px 1fr auto}.av-a{grid-column:2/4;flex-direction:row;justify-content:flex-end}}
@@ -792,7 +802,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-12-05-d';
+const APP_VERSION='2026-12-05-e';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -2171,6 +2181,7 @@ function mergeRemoteSnapshot(remote){
   return merged;
 }
 async function saveD(){
+  try{reparerPrestaCoches();}catch(e){}
   if(_DREEL){setTimeout(saveD,0);return;} // écran prestataire en cours de dessin : on enregistre la vraie donnée juste après
   /* 1) On sécurise d'abord sur l'appareil : à partir d'ici, même si l'app est fermée, si le
         téléphone redémarre ou si le réseau ne revient que dans deux heures, la saisie est gardée
@@ -2604,6 +2615,7 @@ function submitAddPrestaLine(pid){
   if(!r.prestaLines[pid])r.prestaLines[pid]=[];
   const isAdmin=S.view==='admin';
   r.prestaLines[pid].push({id:gid(),label,montant,paidDirect:via!=='ds'&&via!=='cash_ds',via,commission:isNaN(commission)?10:commission,notes,date:r.dateArrivee||'',valide:isAdmin});
+  assurerPrestaCoche(r,pid);
   const p=gPre(pid);
   logActivity('prestation',r.domaine,`Prestation ajoutée : ${label||'—'}${montant?' · '+money(montant):''} — ${p.name} (${displayClientName(r)||'—'})`,[pid],false,rid);
   saveD();
@@ -6958,7 +6970,7 @@ function renderDetailPanel(r){
     ${(r.nbPersonnes||r.nbSoiree)?`<div style="font-size:12px;color:#555;margin-bottom:8px;display:flex;gap:16px">${r.nbPersonnes?'<span>🛏 <strong>'+r.nbPersonnes+'</strong> couchages</span>':''} ${r.nbSoiree?'<span>🥂 <strong>'+r.nbSoiree+'</strong> invités soirée</span>':''}</div>`:''}
     ${Object.keys(r.prestaGarde||{}).length?Object.entries(r.prestaGarde).map(([pid,pg])=>{const who=gPre(pid);return`<div style="margin-bottom:8px"><div style="font-size:11px;color:#888;margin-bottom:3px">🛡 ${who.name||'—'}</div>${Object.entries(pg.nights||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,v])=>readOnly?`<span class="pill" style="background:#f0eee8;color:#555;margin-right:4px;margin-bottom:4px;display:inline-block">Nuit du ${ds(d)} — ${v.duree==='courte'?'22h-2h':'22h-4h'}</span>`:`<span class="pill" style="background:${v.paid?'#E8F3E0':'#FCEBEB'};color:${v.paid?'#27500A':'#791F1F'};margin-right:4px;margin-bottom:4px;display:inline-block;cursor:pointer" onclick="toggleGardeNightPaid('${r.id}','${pid}','${d}')" title="Cliquer pour ${v.paid?'marquer non payé':'marquer payé'}">Nuit du ${ds(d)} — ${v.duree==='courte'?'22h-2h':'22h-4h'} · ${money(gardeRate(v.duree))} ${v.paid?'✓ payé':'✗ non payé'}</span>`).join('')}</div>`;}).join(''):''}
     ${(!readOnly&&r.noteInterne)?`<div class="note-box" style="margin-bottom:8px">${r.noteInterne}</div>`:''}
-    ${r.caviste&&(!readOnly?(S.presta&&(()=>{const mi=getMenageInfo(r);return mi&&mi.pid===S.presta.id;})()):true)?`<div class="dp-section"><label>🍷 Commande caviste</label><div class="note-box" style="border-left-color:#F5D98B">${r.caviste.replace(/\n/g,'<br>')}</div></div>`:''}
+    ${r.caviste&&(!readOnly?(S.presta&&(()=>{const mi=getMenageInfo(r);return mi&&mi.pid===S.presta.id;})()):true)?`<div class="dp-section"><label>🍷 Commande caviste</label><div class="note-box" style="border-left-color:#F5D98B">${r.caviste.replace(/\n/g,'<br>')}${S.view==='admin'?cavSuiviPills(r):''}</div></div>`:''}
     ${(!readOnly&&r.prestasExterieurs&&r.prestasExterieurs.length)?`<div class="dp-section"><label>🎭 Prestataire(s) extérieur(s)</label>${r.prestasExterieurs.map(x=>{
       const sensLabel=x.sens==='client_nous_reverse'?'Client paie → à reverser au prestataire':x.sens==='presta_nous_reverse'?'Prestataire payé par client → à nous reverser':'Payé par nous';
       return`<div class="note-box" style="border-left-color:#CECBF6;margin-bottom:6px">
@@ -10444,7 +10456,7 @@ function renderModalContent(){
     const initNights=nightsList(iA,iD);
     const _isSvitForm=S.admin&&S.admin.id==='a2';
     const pC=D.prestataires.filter(p=>p.name!=='Pascaline'&&p.name!=='Dominique'&&(!_isSvitForm||(p.name!=='Mathilde'&&p.name!=='Sébastien'))).map(p=>{
-      const checked=(r.prestataires||[]).includes(p.id)||(type==='newResa'&&p.autoAssign&&(p.domaines||[]).includes(defDomaine));
+      const checked=(r.prestataires||[]).includes(p.id)||(((r.prestaLines||{})[p.id]||[]).length>0)||(type==='newResa'&&p.autoAssign&&(p.domaines||[]).includes(defDomaine));
       const dispRole=(p.role||'').replace(/^Gardien\s*&\s*/i,'')||p.role;
       let encart='';
       if(p.inputMode==='notes'){
@@ -10632,6 +10644,7 @@ function renderModalContent(){
         return`<div><label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:4px 0"><input type="checkbox" id="m-caviste-chk" ${cavCheckedDefault?'checked':''} style="width:auto" onchange="document.getElementById('penc-caviste').style.display=this.checked?'block':'none';if(!this.checked)document.getElementById('m-caviste').value='';"> 🍷 Caviste <span style="color:#888">(visible gardien)</span></label>
         <div class="presta-encart" id="penc-caviste" style="display:${cavCheckedDefault?'block':'none'};margin:2px 0 4px 24px;padding:10px;background:#f5f4f1;border-radius:8px">
           <textarea id="m-caviste" rows="2" style="resize:none" placeholder="Ex : 15 bouteilles de champagne, 1 fût de bière…">${r.caviste||''}</textarea>
+          ${cavSuiviFormHtml(r)}
         </div></div>`;
       })()}
       ${(()=>{
@@ -11253,7 +11266,7 @@ function renderPrestaHoraires(p){
   ${horairesTabsBar}
   ${future.length===0?`<div class="ev-card"><div class="empty">Aucune arrivée/départ à venir pour l'instant.</div></div>`:''}
   ${future.map(r=>{const dom=gDom(r.domaine);const isJ=r.dateArrivee===r.dateDepart;
-    const cavisteInfo=r.caviste?`<div style="margin-top:8px;padding:6px 10px;background:#FFF8E6;border-left:3px solid #F5D98B;border-radius:0 6px 6px 0;font-size:12px"><span style="font-weight:600;color:#7A5800">🍷 Caviste :</span> ${r.caviste}</div>`:'';
+    const cavisteInfo=r.caviste?`<div style="margin-top:8px;padding:6px 10px;background:#FFF8E6;border-left:3px solid #F5D98B;border-radius:0 6px 6px 0;font-size:12px"><span style="font-weight:600;color:#7A5800">🍷 Caviste :</span> ${r.caviste}${S.view==='admin'?cavSuiviPills(r):''}</div>`:'';
     const extPrestas=(r.prestasExterieurs||[]).filter(x=>x.intitule);
     const extInfo=extPrestas.length?`<div style="margin-top:8px;padding:6px 10px;background:#E6F1FB;border-left:3px solid #B5D4F4;border-radius:0 6px 6px 0;font-size:12px"><span style="font-weight:600;color:#0C447C">🎭 Prestataires extérieurs :</span> ${extPrestas.map(x=>x.intitule+(x.note?' — '+x.note:'')).join(' · ')}</div>`:'';
     return`<div class="ev-card">
@@ -11408,7 +11421,7 @@ function renderPrestaGardePersonnel(p){
       ${future.map((x,xIdx)=>{const dom=gDom(x.domaine);
         // Trouver la réservation pour afficher caviste/ext prestataires
         const resa=x.resaId?D.reservations.find(r=>r.id===x.resaId):null;
-        const cavisteInfo=(resa&&resa.caviste)?`<div style="margin-top:5px;font-size:11px;padding:4px 8px;background:#FFF8E6;border-left:2px solid #F5D98B;border-radius:0 4px 4px 0"><span style="font-weight:600;color:#7A5800">🍷 Caviste :</span> ${resa.caviste}</div>`:'';
+        const cavisteInfo=(resa&&resa.caviste)?`<div style="margin-top:5px;font-size:11px;padding:4px 8px;background:#FFF8E6;border-left:2px solid #F5D98B;border-radius:0 4px 4px 0"><span style="font-weight:600;color:#7A5800">🍷 Caviste :</span> ${resa.caviste}${S.view==='admin'?cavSuiviPills(resa):''}</div>`:'';
         const extPrestas=resa?(resa.prestasExterieurs||[]).filter(x=>x.intitule):[];
         const extInfo=extPrestas.length?`<div style="margin-top:4px;font-size:11px;padding:4px 8px;background:#E6F1FB;border-left:2px solid #B5D4F4;border-radius:0 4px 4px 0"><span style="font-weight:600;color:#0C447C">🎭 Ext. :</span> ${extPrestas.map(x=>x.intitule+(x.note?' — '+x.note:'')).join(' · ')}</div>`:'';
         return`<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid #f0eee8;font-size:12.5px;flex-wrap:wrap;background:${xIdx%2===1?'#f7f6f3':'transparent'}">
@@ -11921,6 +11934,76 @@ function updPay(rid,pid,field,value){
   }
   saveD();render();
 }
+/* 05/12 — David : quand Misha ou Sacha déclare de son côté une prestation rattachée à une
+   réservation (traiteur 3 000 € pour un client), la réservation doit montrer sa case cochée et
+   la prestation reportée. Toute réservation qui porte des lignes d'un prestataire le compte donc
+   parmi ses prestataires assignés — au moment de l'ajout, et par sécurité à chaque
+   enregistrement (rattrape aussi l'existant et ce qui arrive par la synchro). */
+function assurerPrestaCoche(r,pid){
+  if(!r||!pid)return false;
+  if(!r.prestataires)r.prestataires=[];
+  if(r.prestataires.includes(pid))return false;
+  r.prestataires.push(pid);return true;
+}
+function reparerPrestaCoches(){
+  let n=0;
+  (D.reservations||[]).forEach(r=>{
+    Object.keys(r.prestaLines||{}).forEach(pid=>{
+      if((r.prestaLines[pid]||[]).length&&(D.prestataires||[]).some(p=>p.id===pid)&&assurerPrestaCoche(r,pid))n++;
+    });
+  });
+  return n;
+}
+/* ── Suivi caviste (05/12) ──
+   David : sous le texte de la commande, « commandé / pas commandé, payé / pas payé, et à qui »
+   (au caviste directement ou à nous), pour que Svitlana suive si la commande prévue pour le
+   groupe a été passée et réglée. Purement indicatif : rien ne se calcule.
+   Stocké dans r.cavisteSuivi = {commande:bool, paye:bool, payeA:'caviste'|'nous'|''}. */
+function cavSuivi(r){const c=(r&&r.cavisteSuivi)||{};return{commande:!!c.commande,paye:!!c.paye,payeA:c.payeA||''};}
+function cavSuiviFormHtml(r){
+  const c=cavSuivi(r);
+  const seg=(champ,val,lib,on,cls)=>`<button type="button" class="cav-b${on?' on '+cls:''}" data-cav="${champ}" data-val="${val}" onclick="cavSet('${champ}','${val}')">${lib}</button>`;
+  return`<div class="cav-suivi" id="cav-suivi">
+    <input type="hidden" id="cav-commande" value="${c.commande?'1':''}"><input type="hidden" id="cav-paye" value="${c.paye?'1':''}"><input type="hidden" id="cav-payeA" value="${c.payeA}">
+    <div class="cav-row"><span class="cav-l">Commande</span><span class="cav-seg">${seg('commande','','✗ Pas commandé',!c.commande,'ko')}${seg('commande','1','✓ Commandé',c.commande,'ok')}</span></div>
+    <div class="cav-row"><span class="cav-l">Paiement</span><span class="cav-seg">${seg('paye','','✗ Pas payé',!c.paye,'ko')}${seg('paye','1','✓ Payé',c.paye,'ok')}</span></div>
+    <div class="cav-row" id="cav-row-a" style="${c.paye?'':'display:none'}"><span class="cav-l">Payé à</span><span class="cav-seg">${seg('payeA','caviste','🍷 Au caviste',c.payeA==='caviste','bl')}${seg('payeA','nous','🏠 À nous',c.payeA==='nous','bl')}</span></div>
+  </div>`;
+}
+function cavSet(champ,val){
+  const h=document.getElementById('cav-'+champ);if(!h)return;
+  if(champ==='payeA'&&h.value===val)val='';           // re-clic = on enlève
+  h.value=val;
+  document.querySelectorAll('#cav-suivi .cav-b[data-cav="'+champ+'"]').forEach(b=>{
+    const on=b.getAttribute('data-val')===val;
+    b.className='cav-b'+(on?' on '+(champ==='payeA'?'bl':(val?'ok':'ko')):'');
+  });
+  if(champ==='paye'){const ra=document.getElementById('cav-row-a');if(ra)ra.style.display=val?'':'none';}
+  /* Réservation existante : enregistré tout de suite (sans redessiner, pour ne rien perdre
+     de ce qui est en cours de saisie dans la fiche). */
+  const id=S.modal&&S.modal.type==='editResa'?S.modal.id:null;
+  const r=id&&D.reservations.find(x=>x.id===id);
+  if(r){
+    const avant=cavSuivi(r),apres=cavSuiviLu()||avant;
+    r.cavisteSuivi=apres;
+    const lib={commande:apres.commande?'commandé':'pas commandé',paye:apres.paye?'payé':'pas payé',payeA:apres.payeA==='caviste'?'payé au caviste':apres.payeA==='nous'?'payé à nous':'destinataire non précisé'}[champ];
+    logActivity('modifiée',r.domaine,`Caviste — ${displayClientName(r)||'—'} : ${lib}`,[],false,r.id);
+    saveD();
+  }
+}
+function cavSuiviLu(){
+  const g=id=>document.getElementById(id);
+  if(!g('cav-commande'))return null;
+  const paye=!!g('cav-paye').value;
+  return{commande:!!g('cav-commande').value,paye,payeA:paye?(g('cav-payeA').value||''):''};
+}
+/* Pastilles de suivi, pour la fiche détail / le planning. */
+function cavSuiviPills(r){
+  if(!r||!r.caviste||!String(r.caviste).trim())return'';
+  const c=cavSuivi(r);
+  const p=(t,cls)=>`<span class="cav-pill ${cls}">${t}</span>`;
+  return`<span class="cav-pills">${c.commande?p('✓ Commandé','ok'):p('✗ Pas commandé','ko')}${c.paye?p('✓ Payé'+(c.payeA==='caviste'?' au caviste':c.payeA==='nous'?' à nous':''),'ok'):p('✗ Pas payé','ko')}</span>`;
+}
 function togglePrestataireChecked(rid,pid,checked){
   const r=D.reservations.find(x=>x.id===rid);if(!r)return;
   if(!r.prestataires)r.prestataires=[];
@@ -11959,6 +12042,7 @@ function addPrestaLineSelf(rid,pid){
   if(!r.prestaLines)r.prestaLines={};
   if(!r.prestaLines[pid])r.prestaLines[pid]=[];
   r.prestaLines[pid].push({id:gid(),label:lbl,montant:amt,paidDirect:via!=='ds'&&via!=='cash_ds',via,commission:comm,notes:note,date:r.dateArrivee||'',valide:false});
+  assurerPrestaCoche(r,pid);
   logActivity('prestation',r.domaine,'Prestation ajoutée : '+((lbl||'—')+(amt?' · '+money(amt):'')),[],false,rid);
   saveD();showMsg('Prestation ajoutée ✓');S.selResa=rid;render();
 }
@@ -11970,7 +12054,7 @@ function delPrestaLineSelf(rid,pid,lid){
   logActivity('prestation',r.domaine,`Prestation supprimée : ${(line&&line.label)||'—'}${line&&line.montant?' · '+money(line.montant):''}`,[],false,rid);
   saveD();showMsg('Supprimée');S.selResa=rid;render();
 }
-function addPrestaLine(rid,pid){const r=D.reservations.find(x=>x.id===rid);if(!r)return;const lab=(document.getElementById('pline-label-'+pid).value||'').trim(),amt=parseFloat(document.getElementById('pline-amt-'+pid).value)||0,nt=(document.getElementById('pline-notes-'+pid).value||'').trim(),via=(document.getElementById('pline-via-'+pid)||{}).value||'ds',comm=parseFloat((document.getElementById('pline-comm-'+pid)||{}).value);if(!lab&&!amt)return;if(!r.prestaLines)r.prestaLines={};if(!r.prestaLines[pid])r.prestaLines[pid]=[];r.prestaLines[pid].push({id:gid(),label:lab,montant:amt,notes:nt,paidDirect:via!=='ds'&&via!=='cash_ds',via,commission:isNaN(comm)?10:comm,date:r.dateArrivee||'',valide:false});logActivity('prestation',r.domaine,'Prestation ajoutée : '+((lab||'—')+(amt?' · '+money(amt):'')),[],false,rid);saveD();S.modal={type:'editResa',id:rid};render();}
+function addPrestaLine(rid,pid){const r=D.reservations.find(x=>x.id===rid);if(!r)return;const lab=(document.getElementById('pline-label-'+pid).value||'').trim(),amt=parseFloat(document.getElementById('pline-amt-'+pid).value)||0,nt=(document.getElementById('pline-notes-'+pid).value||'').trim(),via=(document.getElementById('pline-via-'+pid)||{}).value||'ds',comm=parseFloat((document.getElementById('pline-comm-'+pid)||{}).value);if(!lab&&!amt)return;if(!r.prestaLines)r.prestaLines={};if(!r.prestaLines[pid])r.prestaLines[pid]=[];r.prestaLines[pid].push({id:gid(),label:lab,montant:amt,notes:nt,paidDirect:via!=='ds'&&via!=='cash_ds',via,commission:isNaN(comm)?10:comm,date:r.dateArrivee||'',valide:false});assurerPrestaCoche(r,pid);logActivity('prestation',r.domaine,'Prestation ajoutée : '+((lab||'—')+(amt?' · '+money(amt):'')),[],false,rid);saveD();S.modal={type:'editResa',id:rid};render();}
 function delPrestaLine(rid,pid,lineId){if(!rid)return;const r=D.reservations.find(x=>x.id===rid);if(!r||!r.prestaLines||!r.prestaLines[pid])return;const line=r.prestaLines[pid].find(l=>l.id===lineId);r.prestaLines[pid]=r.prestaLines[pid].filter(l=>l.id!==lineId);markDeleted('prestaLine',lineId);logActivity('prestation',r.domaine,`Prestation supprimée : ${(line&&line.label)||'—'}${line&&line.montant?' · '+money(line.montant):''}`,[],false,rid);saveD();render();}
 
 function addComment(rid){
@@ -12031,7 +12115,7 @@ function saveResaCore(id){
   const email2=((document.getElementById('m-email2')||{}).value||'').trim();
   const societe=capWords((document.getElementById('m-societe')||{}).value||'').trim();
   let client=[prenom1,nom1].filter(Boolean).join(' ')+((prenom2||nom2)?(' et '+[prenom2,nom2].filter(Boolean).join(' ')):'');
-  const typeEvenement=(document.getElementById('m-evt')||{}).value||'',noteInterne=document.getElementById('m-noteI').value,caviste=(document.getElementById('m-caviste')||{}).value||'',montant=parseFloat(document.getElementById('m-montant').value)||0,arrhes=parseFloat((document.getElementById('m-arrhes')||{}).value)||0,depotGarantie=parseFloat((document.getElementById('m-depot')||{}).value)||0;
+  const typeEvenement=(document.getElementById('m-evt')||{}).value||'',noteInterne=document.getElementById('m-noteI').value,caviste=(document.getElementById('m-caviste')||{}).value||'',cavisteSuivi=(()=>{const lu=cavSuiviLu();const ex=id?(D.reservations.find(x=>x.id===id)||{}).cavisteSuivi:null;return lu||ex||undefined;})(),montant=parseFloat(document.getElementById('m-montant').value)||0,arrhes=parseFloat((document.getElementById('m-arrhes')||{}).value)||0,depotGarantie=parseFloat((document.getElementById('m-depot')||{}).value)||0;
   const avecContratEl=document.getElementById('m-avec-contrat');
   const avecContrat=avecContratEl?avecContratEl.checked:true;
   const prestasExterieurs=Array.from(document.querySelectorAll('.ext-presta-row')).map(row=>({
@@ -12164,11 +12248,11 @@ function saveResaCore(id){
     montantChanged=(String(prevMontantVal)!==String(montant||0));
     const nextSnap={domaine,dateArrivee,heureArrivee,dateDepart:dep,heureDepart,status,client,typeEvenement,nbPersonnes,nbSoiree,montant,arrhes,depotGarantie,noteInterne,typeClient,societe,tel,email};
     changeLog=buildChangeLog(prevSnap,nextSnap);
-    Object.assign(r,{domaine,dateArrivee,heureArrivee,dateDepart:dep,heureDepart,status,client,civilite1,prenom1,nom1,tel,email,prenom2,nom2,tel2,email2,adresse,typeClient,societe,typeEvenement,nbPersonnes,nbSoiree,nbAdultes,nbEnfants,prestaGarde,noteInterne,caviste,prestasExterieurs,montant,arrhes,depotGarantie,avecContrat,prestataires,updatedAt:nowTs,lastChange:changeLog.full});
+    Object.assign(r,{domaine,dateArrivee,heureArrivee,dateDepart:dep,heureDepart,status,client,civilite1,prenom1,nom1,tel,email,prenom2,nom2,tel2,email2,adresse,typeClient,societe,typeEvenement,nbPersonnes,nbSoiree,nbAdultes,nbEnfants,prestaGarde,noteInterne,caviste,cavisteSuivi,prestasExterieurs,montant,arrhes,depotGarantie,avecContrat,prestataires,updatedAt:nowTs,lastChange:changeLog.full});
   }
   else{
     newId=gid();
-    D.reservations.push({id:newId,domaine,dateArrivee,heureArrivee,dateDepart:dep,heureDepart,status,client,civilite1,prenom1,nom1,tel,email,prenom2,nom2,tel2,email2,adresse,typeClient,societe,typeEvenement,nbPersonnes,nbSoiree,nbAdultes,nbEnfants,prestaLines:{},prestaGarde,noteInterne,caviste,prestasExterieurs,montant,arrhes,depotGarantie,avecContrat,paiements:[],prestataires,commentaires:initCommentaires,createdAt:nowTs,updatedAt:nowTs,lastChange:'Nouvelle réservation créée'});
+    D.reservations.push({id:newId,domaine,dateArrivee,heureArrivee,dateDepart:dep,heureDepart,status,client,civilite1,prenom1,nom1,tel,email,prenom2,nom2,tel2,email2,adresse,typeClient,societe,typeEvenement,nbPersonnes,nbSoiree,nbAdultes,nbEnfants,prestaLines:{},prestaGarde,noteInterne,caviste,cavisteSuivi,prestasExterieurs,montant,arrhes,depotGarantie,avecContrat,paiements:[],prestataires,commentaires:initCommentaires,createdAt:nowTs,updatedAt:nowTs,lastChange:'Nouvelle réservation créée'});
   }
   if(isNew&&newCommentTxt.trim()){
     const ct=getMenageInfo({domaine,nbPersonnes,nbSoiree,typeEvenement});
