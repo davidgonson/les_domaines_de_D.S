@@ -802,7 +802,7 @@ span.tp-st{cursor:default}
 /* Numéro de version, affiché en haut de l'écran. Sert à répondre en une seconde à la seule
    question qui compte quand « ça marche chez moi mais pas chez elle » : les deux téléphones
    font-ils bien tourner la MÊME version ? */
-const APP_VERSION='2026-12-05-e';
+const APP_VERSION='2026-12-07-a';
 const SK='domnoрm_prod_v1';
 const SUPA_URL='https://hdtltrnabrgibkcvubzd.supabase.co';
 const SUPA_KEY='sb_publishable_zvpg0YOHegxqXJxbEKhSbQ_3oLwbrr1';
@@ -1756,6 +1756,8 @@ function runMigrations(){
     Object.entries(r.prestaLines).forEach(([pid,lines])=>{
       (lines||[]).forEach(l=>{
         if(l.via===undefined)l.via=l.paidDirect?'cash_presta':'ds';
+        /* Misha : « réglé en direct » n'existe plus, c'est « réglé à Misha pour Misha » (même calcul). */
+        if(pid==='p1'&&l.via==='cash_presta'){l.via='structure';l.paidDirect=true;}
         if(l.valide===undefined)l.valide=true; // historique déjà considéré comme traité
       });
     });
@@ -2490,19 +2492,33 @@ function viaOptions(pid){
      pas le moyen de paiement — c'est moins ambigu et ça ne laisse rien traîner d'équivoque. */
   /* Misha : « Via Ozarko » en PREMIER — c'est le choix proposé d'office quand il saisit une
      prestation (99 % du temps c'est Ozarko qui encaisse — David, 05/12/2026). */
-  if(pid==='p1')return[['structure',`Via Ozarko (${name})`],['ds','Via DS'],['cash_presta',`Réglé en direct (${name})`],['cash_ds','Via Svitlana']];
-  if(pid==='p2')return[['ds','Via DS'],['cash_presta',`Réglé en direct (${name})`],['cash_ds','Via Svitlana']];
-  return[['ds','Via DS'],['cash_presta','Réglé en direct'],['cash_ds','Via Svitlana']];
+  /* 07/12 — David : plus de « réglé en direct », pas clair. On dit À QUI c'est réglé et POUR QUI :
+     Misha : réglé à Misha pour Misha (Ozarko, il nous doit la commission) · réglé à Misha pour
+     nous (Ozarko encaisse une part qui nous revient : −14 % de frais, pas de commission) · réglé
+     à David & Svitlana pour Misha par virement (−15 % −10 %) · en main propre (−10 %).
+     Sacha (pas de structure) : réglé à Sacha pour Sacha (il nous doit 10 %) · les deux « David &
+     Svitlana ». Le choix proposé d'office est le premier de la liste. */
+  const ds=`Réglé à David & Svitlana pour ${name||'lui'} — par virement`,cds=`Réglé à David & Svitlana pour ${name||'lui'} — en main propre`;
+  if(pid==='p1')return[['structure',`Réglé à ${name} pour ${name}`],['structure_nous',`Réglé à ${name} pour nous`],['ds',ds],['cash_ds',cds]];
+  if(pid==='p2')return[['cash_presta',`Réglé à ${name} pour ${name}`],['ds',ds],['cash_ds',cds]];
+  return[['cash_presta',`Réglé à ${name||'lui'} pour ${name||'lui'}`],['ds',ds],['cash_ds',cds]];
 }
 function viaOf(l){return l.via||(l.paidDirect?'cash_presta':'ds');}
-function viaLabel(pid,via){const opt=viaOptions(pid).find(o=>o[0]===via);return opt?opt[1]:'Via DS (nous sommes payés)';}
+function viaLabel(pid,via){const opt=viaOptions(pid).find(o=>o[0]===via);return opt?opt[1]:'Réglé à David & Svitlana';}
 function viaSelectHtml(rid,pid,lid,via,extraStyle){
-  return `<select onchange="updPrestaLine('${rid}','${pid}','${lid}','via',this.value)" style="font-size:10.5px;padding:2px 4px;width:auto;max-width:160px;${extraStyle||''}">${viaOptions(pid).map(([v,lbl])=>`<option value="${v}" ${(via===v)?'selected':''}>${lbl}</option>`).join('')}</select>`;
+  return `<select onchange="updPrestaLine('${rid}','${pid}','${lid}','via',this.value)" style="font-size:10.5px;padding:2px 4px;width:auto;max-width:260px;${extraStyle||''}">${viaOptions(pid).map(([v,lbl])=>`<option value="${v}" ${(via===v)?'selected':''}>${lbl}</option>`).join('')}</select>`;
 }
 const MISHA_FISCAL_RATE=0.15,MISHA_STRUCTURE_CHARGE_RATE=0.14;
 function ligneCalc(l,pid){
   const montant=l.montant||0;
   const via=viaOf(l);
+  /* « Réglé à Misha pour nous » : Ozarko a encaissé une somme qui nous revient ; Misha nous la
+     reverse en gardant 14 % de frais, sans commission. */
+  if(via==='structure_nous'){
+    const du=Math.round(montant*(1-MISHA_STRUCTURE_CHARGE_RATE)*100)/100;
+    return{montant,via,tauxCommission:0,commission:0,commissionApplied:0,fiscalRetenu:0,duToPresta:0,duANous:du,notrePartDue:du,
+      net:-du,detail:`Réglé à ${gPre(pid).name} pour nous : ${money(montant)} − 14 % de frais Ozarko = ${money(du)} à nous reverser`};
+  }
   const tauxCommission=(l.commission!==undefined&&l.commission!==null&&l.commission!=='')?parseFloat(l.commission)/100:0.10;
   const argentChezNous=(via==='ds'||via==='cash_ds');
   // Les 15% de frais de structure ne s'appliquent QUE sur le vrai circuit bancaire ('ds'), jamais
@@ -2519,7 +2535,7 @@ function ligneCalc(l,pid){
       :`${money(montant)} − ${Math.round(tauxCommission*100)}% commission = ${money(duToPresta)} net pour ${gPre(pid).name}`;
   } else {
     duANous=commission;
-    detail=`Réglé directement (${via==='structure'?'sa structure':'en direct'}) — ${gPre(pid).name} nous doit ${money(commission)} de commission (${Math.round(tauxCommission*100)}%)`;
+    detail=`Réglé à ${gPre(pid).name} pour ${gPre(pid).name}${via==='structure'?' (Ozarko)':''} — ${gPre(pid).name} nous doit ${money(commission)} de commission (${Math.round(tauxCommission*100)}%)`;
   }
   let notrePartDue=0;
   if(pid==='p1'&&via==='structure'&&l.notrePart){
@@ -2635,7 +2651,7 @@ function renderCommissionSection(p,y,m){
   const isAdmin=S.view==='admin';
   const V=bilanVoix(p);
   const delFn=isAdmin?'delPrestaLine':'delPrestaLineSelf';
-  const grp=v=>(COMMISSION_VIA_GROUP[v]||v).replace('{n}',p.name);
+  const grp=v=>(COMMISSION_VIA_GROUP[v]||v).replace(/\{n\}/g,p.name);
   const ensembles=computeCommissionEnsembles(p,y,m);
   const inMonth=r=>{const d=r.dateArrivee||r.date;if(!d)return false;const[ry,rm]=d.split('-').map(Number);return ry===y&&rm===(m+1);};
   const evs=D.reservations.filter(r=>r.status!=='annulé'&&inMonth(r)&&r.prestaLines&&r.prestaLines[p.id]&&r.prestaLines[p.id].length>0);
@@ -2659,7 +2675,7 @@ function renderCommissionSection(p,y,m){
       <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
         ${viaSelectHtml(rid,p.id,l.id,via)}
         <select id="pl-commission-${l.id}" onchange="updPrestaLine('${rid}','${p.id}','${l.id}','commission',this.value)" style="max-width:145px;flex-shrink:0">${COMMISSION_PRESETS.map(([v,lbl])=>`<option value="${v}" ${v===((l.commission===undefined||l.commission===null||l.commission==='')?10:parseFloat(l.commission))?'selected':''}>${lbl}</option>`).join('')}${COMMISSION_PRESETS.some(o=>o[0]===((l.commission===undefined||l.commission===null||l.commission==='')?10:parseFloat(l.commission)))?'':`<option value="${l.commission}" selected>Commission ${l.commission}%</option>`}</select>
-        ${p.id==='p1'&&via==='structure'?`<span style="display:flex;align-items:center;gap:2px;background:#FFF6E8;border-radius:5px;padding:1px 4px"><span style="font-size:9.5px;color:#7A5800">pour nous</span><input type="number" id="pl-notrepart-${l.id}" value="${l.notrePart||''}" placeholder="0" onchange="updPrestaLine('${rid}','${p.id}','${l.id}','notrePart',this.value)" style="width:48px"></span>`:''}
+        ${p.id==='p1'&&via==='structure'&&l.notrePart?`<span style="display:flex;align-items:center;gap:2px;background:#FFF6E8;border-radius:5px;padding:1px 4px"><span style="font-size:9.5px;color:#7A5800">pour nous</span><input type="number" id="pl-notrepart-${l.id}" value="${l.notrePart||''}" placeholder="0" onchange="updPrestaLine('${rid}','${p.id}','${l.id}','notrePart',this.value)" style="width:48px"></span>`:''}
         <input type="text" id="pl-notes-${l.id}" value="${(l.notes||'').replace(/"/g,'&quot;')}" placeholder="Note" onchange="updPrestaLine('${rid}','${p.id}','${l.id}','notes',this.value)" style="flex:1;min-width:50px">
         <span style="font-size:11px;font-weight:700;color:${c.net>=0?'#27500A':'#A32D2D'};white-space:nowrap;flex-shrink:0">${money(Math.abs(c.net))}</span>
         ${valideBadge(!!l.valide,`toggleLigneValide('${rid}','${p.id}','${l.id}')`)}
@@ -3358,13 +3374,16 @@ function calculPrestationCompte(l,c,p){
   const self=bilanVoix(p).self;
   const qui=self?'vous':p.name;
   let calcul,label;
+  if(c.via==='structure_nous'){
+    return{label:'Pour nous (Ozarko)',calcul:`${money(c.montant)} réglé à ${qui} pour nous → −14 % de frais Ozarko = ${money(c.duANous)} à reverser à D.S`};
+  }
   if(c.via==='structure'||c.via==='cash_presta'){
-    const ou=c.via==='structure'?`réglé à ${self?'votre':'sa'} structure (Ozarko)`:`réglé en direct à ${qui}`;
+    const ou=`réglé à ${qui} pour ${qui}${c.via==='structure'?' (Ozarko)':''}`;
     calcul=`${money(c.montant)} ${ou} → commission ${taux} % = ${money(c.commission)} dus à D.S`;
     if(c.notrePartDue)calcul+=` + part qui nous revient ${money(c.notrePartDue)}`;
     label=`Commission ${taux} %`;
   }else{
-    const par=c.via==='cash_ds'?'encaissé par Svitlana':'encaissé par D.S';
+    const par=c.via==='cash_ds'?'réglé à David & Svitlana en main propre':'réglé à David & Svitlana par virement';
     calcul=`${money(c.montant)} ${par}${c.fiscalRetenu?` − 15 % frais (${money(c.fiscalRetenu)})`:''}${taux?` − commission ${taux} % (${money(c.commission)})`:''} = ${money(c.duToPresta)} pour ${qui}`;
     label='Prestation';
   }
@@ -4876,37 +4895,40 @@ function computeCommissionBreakdown(p,y,m){
 }
 /* Libellés des 4 circuits de règlement — repris tels que David/Misha/Sacha les nomment eux-mêmes
    (Ozarko = la structure de Misha) pour que la présentation "parle" sans jargon interne. */
-const COMMISSION_VIA_LABEL={ds:'Via DS — nous sommes payés',cash_ds:'Via Svitlana — nous sommes payés',structure:'Via Ozarko — lui est payé',cash_presta:'Réglé en direct'};
+const COMMISSION_VIA_LABEL={ds:'Réglé à David & Svitlana — par virement',cash_ds:'Réglé à David & Svitlana — en main propre',structure:'Réglé à lui pour lui (Ozarko)',structure_nous:'Réglé à lui pour nous (Ozarko)',cash_presta:'Réglé à lui pour lui'};
 /* Nom court du circuit, pour les lignes du Bilan total (une ligne par circuit). */
-const COMMISSION_VIA_SHORT={ds:'Prestations via DS',cash_ds:'Prestations via Svitlana',structure:'Prestations via Ozarko',cash_presta:'Prestations réglées en direct'};
+const COMMISSION_VIA_SHORT={ds:'Réglé à David & Svitlana (virement)',cash_ds:'Réglé à David & Svitlana (main propre)',structure:'Réglé à lui pour lui',structure_nous:'Réglé à lui pour nous',cash_presta:'Réglé à lui pour lui'};
 /* Une phrase, en français très simple, qui dit qui a l'argent et ce qui se passe ensuite.
    Deux versions rédigées séparément plutôt qu'un bricolage de remplacements de mots : celle qu'on
    lit côté David/Svitlana (on parle DU prestataire) et celle que le prestataire lit sur sa propre
    session (on s'adresse À lui). Même contenu, deux formulations correctes. */
 const COMMISSION_VIA_EXPLAIN_ADMIN={
-  ds:"Encaissé par nous — 15% de frais de structure, puis la commission sur le reste ; le solde lui est versé.",
-  cash_ds:"Encaissé par nous via Svitlana — pas de frais de structure, seulement la commission ; le reste lui est versé.",
-  structure:"Réglé directement à sa structure (Ozarko) — rien à lui verser, seule la commission reste à percevoir.",
-  cash_presta:"Réglé directement entre lui et le client — rien à lui verser, seule la commission reste à percevoir."
+  ds:"Réglé à David & Svitlana par virement — 15% de frais de structure, puis la commission sur le reste ; le solde lui est versé.",
+  cash_ds:"Réglé à David & Svitlana en main propre — pas de frais de structure, seulement la commission ; le reste lui est versé.",
+  structure:"Réglé à lui pour lui (via Ozarko) — rien à lui verser, seule la commission reste à percevoir.",
+  structure_nous:"Réglé à lui mais pour nous (via Ozarko) — il nous reverse le montant moins 14 % de frais, sans commission.",
+  cash_presta:"Réglé à lui pour lui — rien à lui verser, seule la commission reste à percevoir."
 };
 const COMMISSION_VIA_EXPLAIN_SELF={
-  ds:"Encaissé par nous — 15% de frais de structure, puis la commission sur le reste ; le solde vous est versé.",
-  cash_ds:"Encaissé par nous via Svitlana — pas de frais de structure, seulement la commission ; le reste vous est versé.",
-  structure:"Réglé directement à votre structure (Ozarko) — rien à vous verser, seule la commission reste à percevoir.",
-  cash_presta:"Réglé directement entre vous et le client — rien à vous verser, seule la commission reste à percevoir."
+  ds:"Réglé à David & Svitlana par virement — 15% de frais de structure, puis la commission sur le reste ; le solde vous est versé.",
+  cash_ds:"Réglé à David & Svitlana en main propre — pas de frais de structure, seulement la commission ; le reste vous est versé.",
+  structure:"Réglé à vous pour vous (via Ozarko) — rien à vous verser, seule la commission reste à percevoir.",
+  structure_nous:"Réglé à vous mais pour nous (via Ozarko) — vous nous reversez le montant moins 14 % de frais, sans commission.",
+  cash_presta:"Réglé à vous pour vous — rien à vous verser, seule la commission reste à percevoir."
 };
 /* Conservé pour compatibilité : la version « admin » reste la référence par défaut. */
 const COMMISSION_VIA_EXPLAIN=COMMISSION_VIA_EXPLAIN_ADMIN;
-const COMMISSION_VIA_ORDER=['ds','structure','cash_presta','cash_ds'];
+const COMMISSION_VIA_ORDER=['structure','structure_nous','cash_presta','ds','cash_ds'];
 /* Intitulés des chapitres, tels que David les a dictés. Ils sont affichés EN DUR : les quatre
    chapitres de Misha (et les trois de Sasha, qui n'a pas de structure Ozarko) apparaissent
    toujours, même vides — c'est la carte du mois, on voit d'un coup d'œil ce qui est rempli et ce
    qui ne l'est pas. {n} = le nom du prestataire. */
 const COMMISSION_VIA_GROUP={
-  ds:'Prestations via DS',
-  structure:'Prestations via Ozarko',
-  cash_presta:'Prestations en direct {n}',
-  cash_ds:'Prestations via Svitlana'
+  structure:'Réglé à {n} pour {n}',
+  structure_nous:'Réglé à {n} pour nous',
+  cash_presta:'Réglé à {n} pour {n}',
+  ds:'Réglé à David & Svitlana — par virement',
+  cash_ds:'Réglé à David & Svitlana — en main propre'
 };
 /* Liste ordonnée des chapitres d'un prestataire donné — dérivée de viaOptions() pour rester
    automatiquement synchronisée avec les modes de règlement réellement proposés à la saisie
@@ -5054,6 +5076,8 @@ function computeCommissionByVia(p,y,m){
      - argent déjà chez lui ('structure'/'cash_presta') : une seule ligne "commission sur le
        montant brut" → c'est ce qu'IL nous doit (il garde le reste, on ne lui doit rien d'autre). */
 function renderCommissionLineDetail(l,presteName){
+  if(l.via==='structure_nous')return`<div>Réglé à ${presteName} pour nous : ${money(l.montant)} − 14% (frais Ozarko) = ${money(l.duANous)}</div>
+      <div style="margin-top:2px;font-weight:700;color:#A32D2D">→ ${presteName} nous doit ${money(l.duANous)} — pas de commission</div>`;
   const argentChezNous=(l.via==='ds'||l.via==='cash_ds');
   const pct=Math.round(l.tauxCommission*100);
   if(!argentChezNous){
@@ -5130,7 +5154,7 @@ function renderCommissionDetailSection(p,y,m){
   const ensembles=computeCommissionEnsembles(p,y,m);
   if(!ensembles.length)return'';
   const V=bilanVoix(p);
-  const grp=v=>(COMMISSION_VIA_GROUP[v]||v).replace('{n}',p.name);
+  const grp=v=>(COMMISSION_VIA_GROUP[v]||v).replace(/\{n\}/g,p.name);
   const total=totalPrestations(ensembles);
   const nbTotal=ensembles.reduce((a,e)=>a+e.nbTotal,0);
   const nbAttente=ensembles.reduce((a,e)=>a+(e.nbTotal-e.nbValide),0);
@@ -10467,9 +10491,9 @@ function renderModalContent(){
             <input type="text" id="modpl-label-${l.id}" value="${l.label||''}" placeholder="${intitulePlaceholder}" onchange="updPrestaLine('${id||''}','${p.id}','${l.id}','label',this.value)" style="flex:1;font-size:13px;font-weight:500;padding:5px 6px;box-sizing:border-box">
             <button class="btn btn-xs btn-danger" onclick="delPrestaLine('${id||''}','${p.id}','${l.id}')">✕</button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
             <span style="display:flex;align-items:center;gap:3px;flex-shrink:0"><input type="number" id="modpl-montant-${l.id}" value="${l.montant||''}" placeholder="Montant" onchange="updPrestaLine('${id||''}','${p.id}','${l.id}','montant',this.value)" style="width:70px;font-size:12px;padding:4px 6px;font-weight:500"><span style="font-weight:600;color:#666;font-size:12px">€</span></span>
-            ${viaSelectHtml(id||'',p.id,l.id,viaOf(l),'flex:1')}
+            ${viaSelectHtml(id||'',p.id,l.id,viaOf(l),'flex:1 1 100%;order:3;max-width:none;font-size:12.5px;padding:5px 6px;font-weight:600')}
             <span style="display:flex;align-items:center;gap:2px;flex-shrink:0"><input type="number" id="modpl-commission-${l.id}" value="${l.commission!==undefined&&l.commission!==null?l.commission:10}" onchange="updPrestaLine('${id||''}','${p.id}','${l.id}','commission',this.value)" style="width:40px;font-size:11px;padding:4px 4px"><span style="font-size:11px;color:#666">% comm.</span></span>
           </div>
           <textarea id="modpl-notes-${l.id}" rows="3" placeholder="Note…" onchange="updPrestaLine('${id||''}','${p.id}','${l.id}','notes',this.value)" style="width:100%;font-size:12px;padding:4px 6px;resize:none;box-sizing:border-box">${l.notes||''}</textarea>
@@ -10478,9 +10502,9 @@ function renderModalContent(){
           ${linesHtml||'<div style="font-size:12px;color:#888;margin-bottom:6px">Aucune prestation ajoutée.</div>'}
           ${id?`<div style="margin-top:10px;${lines.length?'border-top:1px solid #ddd9d0;padding-top:10px':''}">
             <input type="text" id="pline-label-${p.id}" placeholder="${intitulePlaceholder}" style="width:100%;font-size:13px;padding:5px 6px;margin-bottom:6px;box-sizing:border-box;background:#FFF6CC;border-color:#E0B400" oninput="this.style.background=this.value.trim()?'':'#FFF6CC';this.style.borderColor=this.value.trim()?'':'#E0B400'">
-            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
               <span style="display:flex;align-items:center;gap:3px"><input type="number" id="pline-amt-${p.id}" placeholder="Montant" style="width:65px;font-size:12px;padding:4px 6px;background:#FFF6CC;border-color:#E0B400" oninput="this.style.background=this.value.trim()?'':'#FFF6CC';this.style.borderColor=this.value.trim()?'':'#E0B400'"><span style="font-weight:600;color:#666;font-size:12px">€</span></span>
-              <select id="pline-via-${p.id}" style="font-size:11px;flex:1">${viaOptions(p.id).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+              <select id="pline-via-${p.id}" style="font-size:12.5px;flex:1 1 100%;order:3;padding:5px 6px;font-weight:600">${viaOptions(p.id).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
               <span style="display:flex;align-items:center;gap:2px;flex-shrink:0"><input type="number" id="pline-comm-${p.id}" value="10" style="width:40px;font-size:11px;padding:4px 4px;background:#FFF6CC;border-color:#E0B400"><span style="font-size:11px;color:#666">%</span></span>
             </div>
             <textarea id="pline-notes-${p.id}" rows="3" placeholder="Note (optionnel)" style="width:100%;font-size:12px;padding:4px 6px;margin-bottom:6px;resize:none;box-sizing:border-box;background:#FFF6CC;border-color:#E0B400" oninput="this.style.background=this.value.trim()?'':'#FFF6CC';this.style.borderColor=this.value.trim()?'':'#E0B400'"></textarea>
@@ -10898,10 +10922,11 @@ function phrasePrestation(l,pid,self,nom){
   const c=ligneCalc(l,pid);
   const taux=Math.round((c.tauxCommission||0)*100);
   const circuit={
-    ds:`encaissé par nous${c.fiscalRetenu?' (−15 % de frais de structure)':''}${taux?`, −${taux} % de commission`:''}`,
-    cash_ds:`encaissé par Svitlana${taux?`, −${taux} % de commission`:''}`,
-    structure:`réglé à ${self?'votre':'sa'} structure (Ozarko)`,
-    cash_presta:`réglé en direct ${self?'à vous':'à '+nom}`
+    ds:`réglé à David & Svitlana par virement${c.fiscalRetenu?' (−15 % de frais de structure)':''}${taux?`, −${taux} % de commission`:''}`,
+    cash_ds:`réglé à David & Svitlana en main propre${taux?`, −${taux} % de commission`:''}`,
+    structure:`réglé ${self?'à vous pour vous':'à '+nom+' pour '+nom} (Ozarko)`,
+    structure_nous:`réglé ${self?'à vous':'à '+nom} pour nous (Ozarko), −14 % de frais`,
+    cash_presta:`réglé ${self?'à vous pour vous':'à '+nom+' pour '+nom}`
   }[c.via]||'';
   let issue;
   if(c.net>0.005)issue=`<strong class="bc-plus">${self?'vous recevez':nom+' reçoit'} ${money(c.net)}</strong>`;
